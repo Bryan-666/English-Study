@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#FFF9F0">
+<title>看图学英语 · 点读</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Nunito:wght@400;600;800;900&display=swap">
+<style>
+:root{
+  --bg:#FFF9F0;
+  --ink:#2E2823;
+  --ink-soft:#8C7F72;
+  --line:#F1E5D6;
+  --radius:24px;
+  --shadow:0 8px 20px rgba(190,150,100,.12);
+  --shadow-lg:0 16px 40px rgba(190,150,100,.22);
+  --en-font:"Nunito","Segoe UI",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  --ipa-font:"DejaVu Sans","Segoe UI","Lucida Sans Unicode","PingFang SC",sans-serif;
+  --zh-font:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(1100px 480px at 8% -8%, #FFF0D8 0%, rgba(255,240,216,0) 62%),
+    radial-gradient(900px 420px at 100% 0%, #EAF6F2 0%, rgba(234,246,242,0) 60%),
+    var(--bg);
+  color:var(--ink);font-family:var(--zh-font);min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ===== 顶部 ===== */
+.top{max-width:1120px;margin:0 auto;padding:20px 20px 6px}
+.top-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;flex:1;min-width:200px}
+.logo{width:50px;height:50px;flex:0 0 50px;border-radius:16px;background:#fff;box-shadow:var(--shadow);
+  display:grid;place-items:center;font-size:25px}
+h1{margin:0;font-family:var(--en-font);font-size:22px;letter-spacing:.4px;line-height:1.2}
+.sub{margin:4px 0 0;font-size:12px;color:var(--ink-soft)}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.seg{display:flex;background:#fff;border-radius:13px;padding:4px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.seg button{border:0;background:transparent;padding:7px 11px;border-radius:9px;font-size:13px;
+  color:var(--ink-soft);font-family:inherit;cursor:pointer;transition:.16s}
+.seg button.on{background:#FFE8CF;color:#B85E1B;font-weight:700}
+.btn-main{border:0;border-radius:13px;padding:10px 16px;background:linear-gradient(135deg,#FFB367,#FF8C56);
+  color:#fff;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;
+  box-shadow:0 7px 16px rgba(255,140,86,.3);display:inline-flex;align-items:center;gap:5px}
+.btn-main.stop{background:linear-gradient(135deg,#9AA5B1,#7B8794);box-shadow:0 7px 16px rgba(123,135,148,.26)}
+.btn-main:active{transform:translateY(1px)}
+
+/* 搜索 */
+.search{max-width:1120px;margin:10px auto 0;padding:0 20px}
+.search-in{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);
+  border-radius:14px;padding:9px 14px;box-shadow:var(--shadow)}
+.search-in input{border:0;outline:0;flex:1;font-size:14px;font-family:inherit;background:transparent;color:var(--ink)}
+.search-in input::placeholder{color:#C4B6A5}
+.search-in .x{border:0;background:transparent;color:#B9A896;font-size:16px;cursor:pointer;display:none}
+.search-in.has .x{display:block}
+
+/* ===== 阶段 ===== */
+.stages{max-width:1120px;margin:12px auto 0;padding:0 20px;display:flex;gap:8px}
+.stage{flex:1;border:1px solid var(--line);background:#fff;border-radius:16px;padding:10px 6px;
+  font-family:inherit;font-size:14px;color:var(--ink-soft);cursor:pointer;box-shadow:var(--shadow);transition:.18s;line-height:1.35}
+.stage .c{display:block;font-family:var(--en-font);font-size:11px;opacity:.7;margin-top:2px}
+.stage.on{background:linear-gradient(135deg,#FFC98E,#FF9C63);color:#fff;border-color:transparent;font-weight:700}
+.stage.on .c{opacity:.9}
+
+/* ===== 类别 ===== */
+.cats{max-width:1120px;margin:12px auto 0;padding:0 20px 0 20px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cat{border:1px solid var(--line);background:#fff;border-radius:14px;padding:8px 13px;white-space:nowrap;
+  font-size:13px;color:var(--ink-soft);cursor:pointer;font-family:inherit;transition:.18s;box-shadow:0 3px 10px rgba(190,150,100,.07)}
+.cat.on{color:#fff;border-color:transparent;font-weight:700}
+.cat .n{font-size:11px;opacity:.65;margin-left:4px}
+
+/* ===== 网格 ===== */
+.grid{max-width:1120px;margin:0 auto;padding:14px 20px 120px;display:grid;gap:12px;
+  grid-template-columns:repeat(auto-fill,minmax(146px,1fr))}
+.card{position:relative;border:1px solid var(--line);background:#fff;border-radius:var(--radius);
+  padding:10px 10px 14px;cursor:pointer;font-family:inherit;color:inherit;text-align:center;
+  box-shadow:var(--shadow);transition:transform .15s,box-shadow .15s,border-color .15s;overflow:hidden}
+.card:active{transform:scale(.975)}
+.card.playing{border-color:#FFB367;box-shadow:0 0 0 4px rgba(255,179,103,.2),var(--shadow-lg);transform:translateY(-2px)}
+.pic{aspect-ratio:1/1;border-radius:18px;background:linear-gradient(180deg,#FFFDF9,#FFF5E6);
+  display:grid;place-items:center;overflow:hidden}
+.pic img{width:94%;height:94%;object-fit:contain;transition:transform .2s}
+.card.playing .pic img{transform:scale(1.06)}
+.word{margin-top:9px;font-family:var(--en-font);font-weight:800;font-size:21px;line-height:1.1;letter-spacing:.2px;word-break:break-word}
+.word .alt{font-weight:600;font-size:12px;color:#BFAF9C;margin-left:2px}
+.ipa{margin-top:4px;font-family:var(--ipa-font);font-size:11px;color:#BBAA98;letter-spacing:.2px}
+.zh{margin-top:5px;font-size:13.5px;color:var(--ink-soft)}
+.badge{position:absolute;top:9px;right:9px;width:22px;height:22px;border-radius:50%;background:#22C55E;color:#fff;
+  font-size:12px;display:grid;place-items:center;opacity:0;transform:scale(.6);transition:.2s}
+.card.heard .badge{opacity:1;transform:scale(1)}
+.spk{position:absolute;left:9px;top:9px;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.9);
+  box-shadow:0 2px 7px rgba(160,120,70,.16);display:grid;place-items:center;font-size:11px;opacity:0;transition:.2s}
+.card.playing .spk{opacity:1}
+.zoom{position:absolute;right:9px;bottom:9px;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.94);
+  box-shadow:0 2px 7px rgba(160,120,70,.14);display:grid;place-items:center;font-size:12px;color:#A6947F;opacity:.5;transition:.2s;z-index:2}
+.card:hover .zoom,.card.playing .zoom{opacity:1}
+
+.more{max-width:1120px;margin:0 auto;padding:0 20px 130px}
+.more button{width:100%;border:1px dashed #E4D3BE;background:#fff;border-radius:16px;padding:14px;
+  font-size:14px;color:#A68F76;font-family:inherit;cursor:pointer}
+.empty{grid-column:1/-1;text-align:center;color:#B7A695;font-size:14px;padding:40px 0}
+
+/* ===== 底部条 ===== */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:9px 20px calc(9px + env(safe-area-inset-bottom));
+  background:rgba(255,249,240,.93);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-top:1px solid rgba(241,229,214,.9)}
+.bar-in{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.pbar{flex:1;height:9px;border-radius:999px;background:#F3E6D5;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#FFCB8F,#FF8C56);transition:width .3s}
+.pnum{font-size:12px;color:var(--ink-soft);white-space:nowrap}
+.hint{max-width:1120px;margin:0 auto 5px;font-size:12px;color:#B39C82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ===== 大图 ===== */
+.modal{position:fixed;inset:0;z-index:60;display:none;background:rgba(46,36,26,.45);
+  backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px}
+.modal.show{display:flex}
+.sheet{position:relative;width:100%;max-width:430px;max-height:92vh;overflow:auto;background:#fff;border-radius:30px;
+  padding:24px 20px 20px;box-shadow:var(--shadow-lg);text-align:center;animation:pop .2s ease-out}
+@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:scale(1);opacity:1}}
+.close{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;border:0;background:#F7F0E6;
+  color:#8C7F72;font-size:15px;cursor:pointer;font-family:inherit;z-index:2}
+.sheet img{width:min(74vw,280px);aspect-ratio:1/1;object-fit:contain;border-radius:20px}
+.big-word{font-family:var(--en-font);font-weight:900;font-size:34px;margin-top:8px;letter-spacing:.5px}
+.big-ipa{font-family:var(--ipa-font);font-size:13px;color:#BBAA98;margin-top:3px}
+.big-zh{font-size:18px;color:#7B6E62;margin-top:6px}
+.actions{display:flex;gap:9px;margin-top:16px}
+.actions button{flex:1;border:0;border-radius:14px;padding:13px 8px;font-size:14.5px;font-weight:700;font-family:inherit;cursor:pointer}
+.actions .en{background:#EAF2FF;color:#2E66D2}
+.actions .zh{background:#FFF0E2;color:#C05F19}
+.actions button:active{transform:scale(.98)}
+.accent-row{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:12px;font-size:12px;color:#B3A291}
+.accent-row button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;
+  font-size:12px;font-family:inherit;color:#8C7F72;cursor:pointer}
+.accent-row button.on{background:#FFE9CF;border-color:#FFD9B0;color:#B85E1B;font-weight:700}
+
+.toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%) translateY(10px);background:rgba(46,40,35,.92);
+  color:#fff;font-size:13px;padding:9px 15px;border-radius:999px;opacity:0;transition:.22s;pointer-events:none;z-index:70;max-width:86vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+
+/* ===== 模式切换 ===== */
+.modes{max-width:1120px;margin:10px auto 0;padding:0 20px;display:flex;gap:8px}
+.mode{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:14px;padding:9px 16px;
+  font-size:14px;font-family:inherit;color:var(--ink-soft);cursor:pointer;box-shadow:var(--shadow);transition:.16s}
+.mode.on{background:linear-gradient(135deg,#8ED7C6,#57BFA6);color:#fff;border-color:transparent;font-weight:700}
+body.quiz-mode #grid,body.quiz-mode #moreWrap,body.quiz-mode .bar,body.quiz-mode .search,body.quiz-mode #readAll{display:none}
+body.quiz-mode .stages{margin-top:8px}
+body.quiz-mode .stage{padding:6px 4px;font-size:12px}
+body.quiz-mode .stage .c{display:none}
+body.quiz-mode .cats{margin-top:6px}
+body.quiz-mode .cat{padding:5px 10px;font-size:12px}
+body.quiz-mode .cat .n{display:none}
+body.quiz-mode .top{padding-bottom:0}
+body.quiz-mode .top,body.practice .top{display:none}
+body.quiz-mode .modes,body.practice .modes{margin-top:14px}
+
+/* ===== 测试板块 ===== */
+.quiz{max-width:760px;margin:0 auto;padding:14px 20px 40px;display:none}
+body.quiz-mode .quiz{display:block}
+.q-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.q-meta{display:flex;justify-content:center;gap:14px;flex:1;font-size:13px;color:var(--ink-soft);white-space:nowrap}
+.q-navb{border:1px solid var(--line);background:#fff;border-radius:11px;padding:6px 10px;font-size:12px;
+  color:#8C7F72;font-family:inherit;cursor:pointer;white-space:nowrap;box-shadow:0 3px 10px rgba(190,150,100,.08)}
+.q-navb:active{transform:scale(.97)}
+.q-navb:disabled{opacity:.38;cursor:default;box-shadow:none}
+.q-navb.go{background:#E7F6F1;border-color:#BEE7DC;color:#2E8F79;font-weight:700}
+.q-bar{height:8px;border-radius:999px;background:#F0E3D2;overflow:hidden;margin-bottom:16px}
+.q-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8ED7C6,#4FBBA1);border-radius:999px;transition:width .3s}
+.q-play{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;border:0;cursor:pointer;
+  background:linear-gradient(135deg,#FFE2BE,#FFC98E);border-radius:22px;padding:12px 10px 11px;
+  box-shadow:0 10px 24px rgba(255,180,110,.28);font-family:inherit;color:#8A4E15;transition:.16s}
+.q-play:active{transform:scale(.98)}
+.q-play .ic{font-size:26px;line-height:1}
+.q-play .tx{font-size:14px;font-weight:700}
+.q-play .en{font-family:var(--en-font);font-size:12px;opacity:.75;margin-top:2px}
+/* 测试设置 */
+.qset{padding-bottom:2px}
+.qs-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:7px}
+.qs-row .lb{font-size:12px;color:#B39C82;min-width:34px}
+.q-s{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:12.5px;
+  font-family:inherit;color:#8C7F72;cursor:pointer;transition:.15s;line-height:1.3}
+.q-s.on{background:#E7F6F1;border-color:#BEE7DC;color:#2E8F79;font-weight:700}
+.q-num{width:74px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 10px;
+  font-size:12.5px;font-family:var(--en-font);color:var(--ink);outline:0;text-align:center}
+.q-num:focus{border-color:#8ED7C6}
+.qs-cur{font-size:12px;color:#8C7F72;margin-left:auto}
+.q-sel{flex:1;min-width:0;border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 9px;
+  font-size:12.5px;font-family:inherit;color:var(--ink);outline:0;cursor:pointer}
+body.quiz-mode #stages,body.quiz-mode #cats{display:none}
+.q-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.q-opt{border:2px solid var(--line);background:#fff;border-radius:18px;padding:8px;cursor:pointer;
+  font-family:inherit;color:inherit;box-shadow:var(--shadow);transition:.15s;position:relative}
+.q-opt:active{transform:scale(.97)}
+.q-pic{position:relative;height:var(--qs,min(18vh,calc(50vw - 46px),190px));
+  width:var(--qs,min(21vh,calc(50vw - 44px),208px));max-width:100%;
+  margin:0 auto;border-radius:14px;background:#FFFCF7;overflow:hidden}
+.q-pic img{position:absolute;left:5px;top:5px;width:calc(100% - 10px);height:calc(100% - 10px);object-fit:contain;display:block}
+.q-word{margin-top:6px;font-family:var(--en-font);font-weight:800;font-size:16px;text-align:center}
+.q-opt.right{border-color:#22C55E;background:#F2FDF6;box-shadow:0 0 0 3px rgba(34,197,94,.18)}
+.q-opt.right:after{content:"✓";position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;
+  background:#22C55E;color:#fff;font-size:13px;display:grid;place-items:center}
+.q-opt.wrong{border-color:#EF4444;background:#FFF5F5;box-shadow:0 0 0 3px rgba(239,68,68,.16);animation:shake .3s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+.q-end{display:none;max-width:760px;margin:0 auto;padding:24px 20px 60px;text-align:center}
+body.quiz-mode .q-end.show{display:block}
+.q-end .face{font-size:56px}
+.q-end h2{margin:10px 0 4px;font-size:24px;font-family:var(--zh-font);font-weight:700;letter-spacing:.5px}
+.q-end .stat{font-size:15px;color:var(--ink-soft);margin-top:6px}
+.q-end .btns{display:flex;gap:10px;margin-top:22px;justify-content:center;flex-wrap:wrap}
+.q-end .btns button{border:0;border-radius:14px;padding:13px 22px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer}
+.q-end .again{background:linear-gradient(135deg,#8ED7C6,#57BFA6);color:#fff}
+.q-end .back{background:#F3EFE7;color:#8C7F72}
+
+/* ===== 错题库 ===== */
+.mode{position:relative}
+.mbadge{display:inline-block;min-width:18px;height:18px;line-height:18px;border-radius:9px;background:#EF6F5A;
+  color:#fff;font-size:11px;font-family:var(--en-font);margin-left:5px;padding:0 5px;text-align:center;vertical-align:1px}
+.mode.on .mbadge{background:rgba(255,255,255,.88);color:#2E8F79}
+body.wb-mode #grid,body.wb-mode #moreWrap,body.wb-mode .bar,body.wb-mode .search,body.wb-mode #readAll{display:none}
+body.wb-mode .stages,body.wb-mode .cats{display:none}
+body.practice .quiz{display:block}
+body.practice .wb{display:none}
+body.practice .qset{display:none}
+body.practice .q-end.show{display:block}
+body.practice #grid,body.practice #moreWrap,body.practice .bar,body.practice .search,
+body.practice #readAll,body.practice .stages,body.practice .cats{display:none}
+
+.wb{display:none;max-width:760px;margin:0 auto;padding:16px 20px 60px}
+body.wb-mode .wb{display:block}
+body.practice .wb{display:none}
+.wb-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.wb-head h3{margin:0;font-size:20px;letter-spacing:.4px}
+.wb-head .cnt{font-family:var(--en-font);font-size:15px;color:var(--ink-soft)}
+.wb-tip{margin:7px 0 0;font-size:12.5px;color:#B39C82;line-height:1.6}
+.wb-list{display:grid;gap:10px;margin-top:16px;grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}
+.wb-item{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid var(--line);
+  border-radius:16px;padding:8px;box-shadow:var(--shadow)}
+.wb-item img{width:48px;height:48px;flex:0 0 48px;object-fit:contain;border-radius:12px;background:#FFFCF7}
+.wb-item .meta{flex:1;min-width:0}
+.wb-item .en{font-family:var(--en-font);font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wb-item .zh{font-size:12px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dots{display:flex;gap:3px;margin-top:5px}
+.dot{width:13px;height:5px;border-radius:3px;background:#F1E5D6}
+.dot.on{background:#38B58A}
+.wb-empty{grid-column:1/-1;text-align:center;color:#B7A695;font-size:14px;line-height:2;padding:30px 0}
+.wb-acts{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;align-items:center}
+.wb-acts .go{flex:1;min-width:150px;justify-content:center;padding:13px}
+.wb-acts .reset{flex:0 0 auto;border:1px solid #EFCFCB;background:#FFF6F5;color:#C2564A;border-radius:13px;
+  padding:13px 16px;font-size:13.5px;font-weight:700;font-family:inherit;cursor:pointer}
+.wb-acts button:disabled{opacity:.45;cursor:default}
+
+@media (max-width:600px){
+  .top{padding:14px 14px 4px}
+  .top-row{gap:10px}
+  h1{font-size:18px}
+  .logo{width:42px;height:42px;flex:0 0 42px;font-size:21px}
+  .sub{font-size:11.5px}
+  .tools{width:100%;justify-content:space-between}
+  .search{padding:0 14px;margin-top:8px}
+  .stages{padding:0 14px;margin-top:10px}
+  .stage{font-size:13px;padding:9px 4px}
+  .cats{padding:0 14px;margin-top:10px}
+  .grid{padding:12px 14px 116px;gap:10px;grid-template-columns:repeat(2,1fr)}
+  .card{padding:8px 8px 11px;border-radius:20px}
+  .pic{border-radius:15px}
+  .word{font-size:19px}
+  .hint{font-size:11px}
+  .modes{padding:0 14px;margin-top:8px}
+  .mode{font-size:13px;padding:8px 13px}
+  .quiz{padding:12px 14px 40px}
+  .modes{overflow-x:auto;scrollbar-width:none}
+  .modes::-webkit-scrollbar{display:none}
+  .wb{padding:12px 14px 50px}
+  .wb-list{grid-template-columns:repeat(2,1fr);gap:8px}
+  .wb-item img{width:42px;height:42px;flex:0 0 42px}
+  .wb-acts{gap:8px}
+  .wb-acts .go{flex:1 1 100%}
+  .wb-acts .reset{flex:1 1 100%;text-align:center}
+  .q-play .ic{font-size:24px}
+}
+@media (min-width:700px){ .grid{grid-template-columns:repeat(3,1fr)}
+  .q-opts{max-width:640px;margin-left:auto;margin-right:auto}
+  .q-play{max-width:640px;margin:0 auto}
+}
+@media (min-width:960px){ .grid{grid-template-columns:repeat(5,1fr)} }
+@media (min-width:600px) and (max-height:680px){
+  .q-opts{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .quiz{--qs:min(26vh,calc(25vw - 26px),170px)}
+  .q-opt{padding:6px}
+  .q-play{padding:8px 10px 9px}
+  .q-play .ic{font-size:22px}
+  .q-word{font-size:14px}
+}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="top-row">
+    <div class="brand">
+      <div class="logo">📚</div>
+      <div>
+        <h1>看图学英语 · 点读</h1>
+        <p class="sub" id="subLine">点一下图片，先读英文，再读中文</p>
+      </div>
+    </div>
+    <div class="tools">
+      <div class="seg" id="speedSeg">
+        <button data-rate="0.8">慢</button>
+        <button data-rate="1" class="on">中</button>
+        <button data-rate="1.15">快</button>
+      </div>
+      <button class="btn-main" id="readAll">▶ 连读</button>
+    </div>
+  </div>
+</div>
+
+<div class="modes">
+  <button class="mode on" data-mode="study">📖 点读学习</button>
+  <button class="mode" data-mode="quiz">🎯 听音测试</button>
+  <button class="mode" data-mode="wrong">📕 错题库<span class="mbadge" id="wbBadge" hidden>0</span></button>
+</div>
+
+<div class="search">
+  <div class="search-in" id="searchWrap">
+    <span style="font-size:14px;color:#C0AF9C">🔍</span>
+    <input id="q" type="search" placeholder="搜单词或中文，如 apple / 苹果" autocomplete="off">
+    <button class="x" id="qClear">✕</button>
+  </div>
+</div>
+
+<div class="stages" id="stages"></div>
+<div class="cats" id="cats"></div>
+<section class="grid" id="grid"></section>
+<div class="more" id="moreWrap"></div>
+
+<section class="quiz" id="quiz">
+  <div class="qset" id="qset">
+    <div class="qs-row">
+      <span class="lb">范围</span>
+      <select class="q-sel" id="qsRange"></select>
+      <button class="q-s order" id="qsOrder">🔀 随机</button>
+    </div>
+    <div class="qs-row">
+      <span class="lb">题量</span>
+      <button class="q-s" data-n="all">全部</button>
+      <button class="q-s" data-n="10">10</button>
+      <button class="q-s" data-n="20">20</button>
+      <input class="q-num" id="qNum" type="number" inputmode="numeric" min="1" max="400" placeholder="自定义">
+      <span class="qs-cur" id="qsCur"></span>
+    </div>
+  </div>
+  <div class="q-head">
+    <button class="q-navb" id="qPrev">‹ 上一题</button>
+    <div class="q-meta"><span id="qIdx">第 1 / 10 题</span><span id="qScore">✓ 0</span></div>
+    <button class="q-navb" id="qNext">下一题 ›</button>
+  </div>
+  <div class="q-bar"><i id="qBar"></i></div>
+  <button class="q-play" id="qPlay">
+    <span class="ic">🔊</span>
+    <span class="tx">点一下听发音</span>
+    <span class="en" id="qHint">听清是哪个词，再选对应的图片</span>
+  </button>
+  <div class="q-opts" id="qOpts"></div>
+</section>
+
+<section class="q-end" id="qEnd">
+  <div class="face" id="qFace">🌟</div>
+  <h2 id="qTitle">做完了</h2>
+  <div class="stat" id="qStat"></div>
+  <div class="btns">
+    <button class="again" id="qAgain">再来一轮</button>
+    <button class="back" id="qToWrong" hidden>📕 去练错题</button>
+    <button class="back" id="qBack">回点读</button>
+  </div>
+</section>
+
+<section class="wb" id="wb">
+  <div class="wb-head">
+    <h3>错题库</h3>
+    <span class="cnt" id="wbCnt">0 个词</span>
+  </div>
+  <p class="wb-tip">测试里答错的词会自动收进来。每个词连续答对 <b>3 次</b> 就移出，错一次重新计数。</p>
+  <div class="wb-list" id="wbList"></div>
+  <div class="wb-acts">
+    <button class="btn-main go" id="wbStart">▶ 练错题</button>
+    <button class="reset" id="wbReset">重置全部错题</button>
+  </div>
+</section>
+
+<div class="bar">
+  <div class="hint" id="hintLine">点图画听读音，图片可点 ⤢ 放大</div>
+  <div class="bar-in">
+    <div class="pbar"><i id="pbarFill"></i></div>
+    <div class="pnum" id="pnum">0 / 0</div>
+  </div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="sheet">
+    <button class="close" id="closeModal">✕</button>
+    <img id="bigImg" src="" alt="">
+    <div class="big-word" id="bigWord"></div>
+    <div class="big-ipa" id="bigIpa"></div>
+    <div class="big-zh" id="bigZh"></div>
+    <div class="actions">
+      <button class="en" data-lang="en">🔊 读英文</button>
+      <button class="zh" data-lang="zh">🔊 读中文</button>
+    </div>
+    <div class="accent-row" id="accentRow">
+      <span>英文口音</span>
+      <button data-acc="us">美音</button>
+      <button data-acc="uk">英音</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   数据（由 build.py 生成，请勿手改）
+   每条：[阶段, 类别, 中文, 英文, 备用英文, 音标, 图片URL]
+   ========================================================= */
+const WORDS = [[1,"日常生活","房子","house","home","/haʊs/, /hoʊm/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Mdi6blE2ro9D2PxLzSqcHodTngw","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FXpGbV5svox3vdxrp1RcnTOonhh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FCNeb93ndo45XXxpzzvcneASnRe"],[1,"日常生活","门","door","","/dɔr/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XGnEbnuQ6oqtW4x3JpjcTSXanOc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/UxSKbiS7mojrakxcFv8cGznMnmf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/UNYzbAcaXosG2Nx27npccs7wnDg"],[1,"日常生活","窗户","window","","/ˈwɪndoʊ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NY03bXgXMolDJaxsnA7ceQs5nWb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FiCUbc5lro85fdxneN3c2p8knA5","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ELpabTnkpo9f03xfB0kc1nIcnVh"],[1,"日常生活","灯","lamp","light","/læmp/, /laɪt/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/W34ubqmPVorm4axMQ62cB5RvnGf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/X1DUbPgw3o8EpjxHuLScCqIxnDb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TdjBb2DTKoXxLLxCmyXcBPNGnjb"],[1,"日常生活","桌子","table","desk","/ˈteɪbəl/, /dɛsk/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XNq2bFXuzoeubGxnMrUcUI4Qnwj","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OwLBbMD7iozsP0xxHVecOgdDnzf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MW6mbfbBiowybtxVD1ccpdc8njf"],[1,"日常生活","椅子","chair","","/tʃɛr/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BSEVbTKmnoGtWXxaG7gchxirnNd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZL9TbYkYQoCVTMxuR7tcafkqnGb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SmN3bWvSzolVRtxNaEHcgJrEnjh"],[1,"日常生活","凳子","stool","bench","/stul/, /bɛntʃ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/H8mab7Pc0oDS4XxGlB0cGA8Xnaf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QNCEb9taioOLfZxu5sVc9GzRnEb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/WKDHbZu6loQp5txvUxTcrneAnod"],[1,"日常生活","床","bed","","/bɛd/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/YhvJb8QGWo1FA8xj106c5JnPnDe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MxzlbSIiLojJDbxmbAQctq53nYf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FI9HbndABoANGGxlJxlc3Bdzncg"],[1,"日常生活","沙发","sofa","","/ˈsoʊfə/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DiFibr2h8o4Gf5xBkhOcjwmMnXf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/GrbAbyICDorzdOxFMPEcwEISnjg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QcZXbI83zoPU6ox2vMScNKyUnBf"],[1,"日常生活","镜子","mirror","","/ˈmɪrər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JxGqbVQHtoziRCxTCbUcDpCanlh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NzTFb3t4eoL5W1x6Pi2c6UBZnok","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HU6wbc2SyomVVYxTgSyc9kQ0nNf"],[1,"日常生活","钟","clock","","/klɑk/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/D9kRbZXoHoh7FJxf97ZcWrTanTe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KXDubPL1go9kZGxlPKNcOxSpnTg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PqM9bvEvKo1EH9x4chkcaZRon4g"],[1,"日常生活","电视","TV","","/ˈtiˌvi/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FRNkbOalDowy2mxVPCYcJxRvnWh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/WtNjbuchloRMt5xsWEYcsAGBnIh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XSWbbUCRGo4YyNxuqnOcGzaFndc"],[1,"日常生活","电话","phone","","/foʊn/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/X7habXYPAoGNecxhIJNc38unnng","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EDJKbXTmnooQIfxGn13cL4h8nAe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/INA4bOZ5DoWvsUxWvXoc7Pmyntg"],[1,"日常生活","钥匙","key","","/ki/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EoC8bKBxgoxlP8x9NYRcAXipnOg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Mbg4bg6nnoveWVxlSkEcwcBxnqb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DUCWb7nI3oYrlJx6ytrcm8tBn2d"],[1,"日常生活","雨伞","umbrella","","/əmbˈrɛlə/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VYmhbBb6Yo4twox7H0OcKR3ynLe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/F7InbUOOUo0sQ2xCSU4ciLuenof","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XUPvbbK2iow83ixPwLvcnHjbnwc"],[1,"日常生活","杯子","cup","glass","/kʌp/, /ɡlæs/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NcEJbw2Tho3DwkxowhucPUA6nIc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QMQObtxWboMxgMx4tCFc37c0nmb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Pml8bmm8xopUh9xErluc8DbCnmd"],[1,"日常生活","衣服","clothes","","/kloʊðz/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Kkq1bCplZouilyxaQuDcRK9Cnqh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IVivbK87GoleNmx2p6xcUpqkntc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SrhbbJaopoJUuIxj71dc8MA1nld"],[1,"日常生活","鞋","shoes","","/ʃuz/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XJJ5bAHjeoAmaTxb7X8cTCQsnOb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Uw0bbr9iXoB5MTxEu6lchVm9nNe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FyTSbRL1wocY8exm27Dc2LhxnOg"],[1,"日常生活","帽子","hat","","/hæt/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/UisibSWCXoMsd1xxQfvcb1Icnyh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/L3LwbGqcPohW36xoMYFcGn7Gnjd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Xvk2blIQ2oVKc6xhlkGcQH46nkd"],[1,"身体部位","头","head","","/hɛd/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HjYqbwX9sokODJxR1nSchizXnTg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NLqZbxOPVoMd42xjW8ucltY3nGc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BqEsb3o0OoGnYlxwXDocrmiGnKe"],[1,"身体部位","头发","hair","","/hɛr/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EZvYbsI6NotwEuxrChNclgKinsc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Akkqb1VVyoPLrXx93S5crc31njb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KhnZbh9p6o2NeTxlX1Gcb6o2nyh"],[1,"身体部位","眼睛","eye","","/aɪ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZyyGb6M5coutOTxhk8oc0DWQnRe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Qvndb6CGdoSYMbxScMkcYryZnOb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZsJWbaGYsoGrHExAV2bcskH2nQe"],[1,"身体部位","鼻子","nose","","/noʊz/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NwMdblVROo0AX7xh7IjcNPXmn90","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/YxqVbEj9DoOzZXxbujxc3TsMnOc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/YzSvbX2yHowAiSxFUuncpxEOnQg"],[1,"身体部位","耳朵","ear","","/ir/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/AxJobu4alozEDexyc8pcp0G5nub","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QR7hbQssCo6Fp3x110icD5LLn3e","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XSkDbaFmHotbabxFRrocXaIOnwc"],[1,"身体部位","嘴巴","mouth","","/maʊθ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/YiEmb5UJToEIbtxy1I2cGf0Fnlg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IyRFbJLYmoCmlBxVdKVcCmGinBh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KpXkbhLP1o9G8AxDk2icKglfnGf"],[1,"身体部位","牙齿","tooth","teeth","/tuθ/, /tiθ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Wy3hbsuSLoCGEqxakSWcNSqKnYg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KQDmbiNb6o10OTx8r5gcw86WnId","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PDMzbpkuhoSyz3xk6vPcdyW6nxf"],[1,"身体部位","脖子","neck","","/nɛk/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PKQob131OokSkRxNXZrcmTGsnxf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/R2FUbuWJZoRDMdxBhSCcqLzcnif","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JBxBb07qaonOnHxkjZocYpuYnnF"],[1,"身体部位","肩膀","shoulder","","/ˈʃoʊldər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OaTJbs3Huofqq7xA6ulcHhwvnBd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BMgQbC10porG0RxgiWickSGYnZe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DOh0bgTh1oDeh3xB63mcOOlin7d"],[1,"身体部位","胳膊","arm","","/ɑrm/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FBoPbWQE6ooKUSxxUzrcTZpcnbe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XjMebg4FcoNuJGx48MLctLaBnmd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QG4FbjtJmo0eAyxcN87c7VNanTe"],[1,"身体部位","手","hand","","/hænd/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/UppmbjUBYo94iGx5cMlcdOMGnoc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/E8N3b4M63o33jCxDvhuclKlbn0f","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Xo38bGEvcoxkS2xU2zLcCQ3xnYc"],[1,"身体部位","手指","finger","","/ˈfɪŋɡər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XZ8pbUsqroFz2Cxjl5Xc13xBnVb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Rx2gbj9q7opPWNx5z5qcrxdUnTd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/WSgUbXqBLoJyBNxSGbmcfhgEnEe"],[1,"身体部位","背","back","","/bæk/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PCdMbnG4Ro274ixguagcU1MJnMb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NhaobOi5Eo3g5gx7LgRczDW9n9d","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LJDTbsw0Koz9XYxaTIJcqxKCnnc"],[1,"身体部位","腿","leg","","/lɛɡ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/AYAXbfmeXoctRrxOzMecYzyfn1g","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XVDubqVaJobOQOx6OkdcXsRynKb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JP5QbCEw6oUHqMxgwrUcpPGwnlh"],[1,"身体部位","膝盖","knee","","/ni/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QcfzbEbLToZWzExnM7Vcos18nqh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FpkhbDM4Jo2BSUxyzbGc7celnFd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZYtKbxNOwoXi7pxOlZucjgM1ndf"],[1,"身体部位","脚","foot","feet","/fʊt/, /fit/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DQTIbQkLIoEfKmxhbmtc9q6SnUf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/UAtebjiW8ouAhVxNSBjc9076nYb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DqJHb2Qeyozedgx45zrc3lginUf"],[1,"身体部位","心脏","heart","","/hɑrt/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MNUeb0tefoFAOsxfvcjcTZ7vnmg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VaQqbwQxGo8MTCxofULcm4ajnMb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HQ8rbHd0Uo3miSxDaLccBfvVnHg"],[1,"动物","狗","dog","","/dɔɡ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/H2etbxO3Jo9kQKxHBl6cdk48nof","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/GXGIbhmmhoGLfwxpzhqcpFJhntg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HzPNbIiLRoZGM7x4TX5cOEkRn8b"],[1,"动物","猫","cat","","/kæt/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VrtCbpaOvo8eJZxenOAcTxKhnRc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/AOThb0Bx3oRNXHxz3F9czwJunig","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EsSDbPtxJoe6SZxloaGcDbQsn2G"],[1,"动物","猪","pig","","/pɪɡ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/AmtybPpeioO2qlxBDZ9c9niin6d","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/D7bEbZVoCo7JzLxnpv4cjvsQnGM","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HbMdbTDvzop5BlxD11Fc2Hp1nwe"],[1,"动物","牛","cow","","/kaʊ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/WWvMbvkdooCEbZx5AEPcKVGMnPd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Ctw3bLC27o3cLSxmnfScJwiJnuf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JczXbufqTojrbrxuBhCcPTybn4g"],[1,"动物","羊","sheep","","/ʃip/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/N6SsbwdLjo1Hjzxd9nZcHFRGned","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LOpybCUNuoaGXExCc7KcUIbDntc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SjrObJEqlovK6dx9j6gcO0ySnqf"],[1,"动物","马","horse","","/hɔrs/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TFJ3bnf2qoZLMdxUYi3cpBTgnEf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RgwMbzMPDoiawxxSExEcgTelncb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/GuXVb5BN0oMghfxqLN0c3GUenwd"],[1,"动物","鸡","chicken","","/ˈtʃɪkən/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LjiLb66qWoijWfxIWmscX35Cnsh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OPn1baPIyoVENzxOeETcB6txn7g","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Ht4IbNaqKobHIpxzJvjc7KMinbf"],[1,"动物","鸭","duck","","/dʌk/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PGWDbnFF0ohl8txPxF8coBzgn5f","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KdVlb5bZ2oUNJWxbQUmcGDCSng8","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/B08YbrrXqo91Nzx3LDrc6cdWnme"],[1,"动物","鹅","goose","","/ɡus/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OVrmbuIqOo26VqxcMLFcoJEhnPb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NlIxbx3q9oHfcYxCo73c0WRyn8c","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XsDyb0zPSo7P4Fx9TUVciTm2nFk"],[1,"动物","兔子","rabbit","","/ˈræbət/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DbgTbIYauohQjoxaiTqcBV8UnfH","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TZXibT4tGotfZ6xgjOsc0OBbnSb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QF7CbkXtGoMbgvxHiGucoxDBnLd"],[1,"动物","老鼠","mouse","","/maʊs/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PW1BbbiMCo7Ithx2tNZcTiHNnkd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SXtPbaxSJo7I39xm4LScJXr3nKh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FRobbrloIoLX6uxCcy5cyfrunad"],[1,"动物","老虎","tiger","","/ˈtaɪɡər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/A1Bhbr8xaoMhYfxknAIcHCpSnSh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/H5imb4bZyoQ4WHxgPQ2cBNyvntb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JBDNbrRigoZuMMxat3ncXHvEnkf"],[1,"动物","狮子","lion","","/ˈlaɪən/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/GgCubARsdodTs3xWZxzcJfOZn5d","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Yw4FbCXwroefOuxSVYhco9G8nmf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RDxcbVISHovf2vxGctbcWRDGnXb"],[1,"动物","大象","elephant","","/ˈɛləfənt/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/GSBhb2g8BoT1KzxSwPmcbSeVnYV","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Kb9lbCq2Yog4Vhx0IuOcGDy5n4g","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/GhQ6bRa0YorpLmx3dBbcCnt6nwg"],[1,"动物","猴子","monkey","","/ˈmʌŋki/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Ie9bb4dlcoIBPPxlAgKcELOxnCf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/STjkby1itoumU1xrgmmcyGs5nuf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FUL1bxO1zo3oirxx9SDcQHk5nJc"],[1,"动物","熊猫","panda","","/ˈpændə/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TJ8mbXkNpogs8ZxUS1NcBg3RnUg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/M8yLbfboYoxcdJxCrUJcrsuRnEe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FLIQbadkSoE6nPxLkQociTZ8nDg"],[1,"动物","熊","bear","","/bɛr/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FzdObykynomF2mx3ojTcQSgPnRd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FbTSbNQDFoNjDkxdZv2cch2ZnOd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Ywazb3IUwogy62xAWIfcwfmunc7"],[1,"动物","狼","wolf","","/wʊlf/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RfcgblLOuoNyUJx7QEBco7hbnnd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KIR2bMP3yoMIitxIgz6ct3W2nKf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NohWblK3coJMORxDyggcslnxnWg"],[1,"动物","狐狸","fox","","/fɑks/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/UtPebrUe5otsncxtlGHcl9B9nQd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SpLAbn4vWom9bixZwCUcTKGWnbe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Iflkb2vpfoKDV6xCqxjcidZNnGf"],[1,"动物","鹿","deer","","/dɪr/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/T8vtbqAWdoC9EVxXH2Vc0O2gnhe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HczgbvHPaoi8B2xUiuHcmHpQnse","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/V5CVbfhJbo87HZxhWSycDpwbnxf"],[1,"动物","蛇","snake","","/sneɪk/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/C4bZbfiX9oe86Qx5yTZcyAaSnIq","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/T1GSbq5WxogcsgxkAppcSWDCnzf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RvjtbxllmoP7JAxMz06c7CzCnXf"],[1,"动物","鸟","bird","","/bɜːrd/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/WHPlbm8meoItrmx1GExcFsjgnVf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NYb2bA2YMoPznKxLMl5cepQRndh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/AT8xbwG3roRYJCxoS1ccS5dbnib"],[1,"动物","鱼","fish","","/fɪʃ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MWDbbGOzhoFTOnxwGpkcetKqnOc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZZBUb2hWloEVNLxnn4Acsv4Jn4f","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/YT3zboYWooP3qkxy6a9ci7BtnCb"],[1,"动物","蜜蜂","bee","","/bi/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VeIabnXKzothMrxhZINcPZjynwe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Ig3nbgp1FopV6gxiWLqcKIKNnEd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ErE2bxm8BomrE5xC56bcxJgOn0q"],[1,"动物","蝴蝶","butterfly","","/ˈbʌtərfˌlaɪ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/F8RKbnltYoJ67ExdSP4c2smIn5d","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/U9AdbeJHRoOuVdxJ3FPcH3GhnIc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Cl87bvP4ro7ANqx4zpGcgbEXnEF"],[1,"动物","蚂蚁","ant","","/ænt/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/X1CabyQH0oBsJkx78U3crw2hnKg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/B2nxbsBeLoV3isxLMNIc0ZDCnxg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LyA6b5oScot8XNx0dIHcWb2CnCg"],[1,"动物","青蛙","frog","","/frɑɡ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/X3YSbPiCEoFaIRxNUsjcm4FJnCg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OdaJbOUCcokZR8xUyP1cIpTInUd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/YqIIb2haCoWLgxxKDmscPJQMn6f"],[1,"动物","乌龟","turtle","","/ˈtɜːrtəl/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EmCEbuXGLoLXYtxBwq6cKYtinmN","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BQPObfCWKoRcdrxlchuc8eMLn4g","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IKF8bwPxaoT7DoxZwdSc6d5unXc"],[1,"动物","鲸鱼","whale","","/weɪl/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZDiabMe3koIiFBxNJBCcRSSrnog","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/U4EEbTOXRoFslmxrvnWcnKognVg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Xla5bZ9sOoWUz8xL9uTcRSiPn2d"],[1,"动物","海豚","dolphin","","/ˈdɑlfən/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/A0JDbUypfoOeYkxVe2wcH2eVn9b","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZGDWbTiaPo00Yexwgcuc4Z4jnVe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KaAxbEDgeow8yAxNG2HcQQZjngz"],[1,"动物","长颈鹿","giraffe","","/dʒərˈæf/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QEUTbZnStoFt0Oxg0dqcbE0lnEf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NmYBbjC2poUwNExw1bZc2Pi9nob","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TRNlbOrW1oQWLrxrVrZc88UdnQf"],[1,"动物","斑马","zebra","","/ˈzibrə/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/UwZJbXpIKo8vSHx9YyAc4OW2nQc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/J90JbKB5voy2q8xSSZNcf6TAnih","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/W7TWbPTiLo6cbsxfErXcQTtfn5f"],[1,"动物","骆驼","camel","","/ˈkæməl/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PQJEblS2zonVd2xb8cacWzA2nue","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PIpob72xxofH6OxybGkcouWynld","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TZGKbPjs2oPR7pxkFFuckXlTnLd"],[1,"动物","企鹅","penguin","","/ˈpɛŋɡwən/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Nkn9bQr9QoYxDSxjNjpcBli7n7g","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CwgkbdZzLoVOGrxz2DucEH45n4d","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Sev0b9LzeoDuCfxc2clcFUNnnjd"],[1,"动物","松鼠","squirrel","","/ˈskwɜːrəl/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XrATb0Rdao0795xZTZTcoU7DnId","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IFU4blNSjo80Aqxiy50cVFVonVf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NjEab7vboo58lkxa2eGc9ueVnBg"],[1,"动物","猫头鹰","owl","","/aʊl/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Dp43bvPaGonBfnx5TPmcBfrHn64","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/YskTbHhFeovbrjxtnfkcRfrsn89","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/I5ITb0OcGol9hvxH9mQc4aExnsf"],[1,"动物","鲨鱼","shark","","/ʃɑrk/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FmShb9FWSo9nhhxzKzfcH37MnWf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NO4LbcdkXoxrdmxgZWqcWNdCnag","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PgKabq3X1opKuPxT4ZEcJnPPnHd"],[1,"动物","蜘蛛","spider","","/ˈspaɪdər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CYqablbF2oNNyqxArgGcKaCKnJh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DFevbRRTToeImnxImbGcGICcnHf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CUQrbMyF8oSAzSxG3g3c3ZVenaf"],[1,"动物","恐龙","dinosaur","","/ˈdaɪnəˌsɔr/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OSosb2DFEoNdg7xfQXwcA2HsnOQ","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PcCRbsWmsoOxdLx1vOgcZmj1nGd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VmXvbxBhSo2N6sxckElcZ5XZndb"],[1,"水果","苹果","apple","","/ˈæpəl/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EyuJbETeTou1uIxahmncrF3Tneb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Z0Xmbv4QmoeGFJxRNpzcIMcMnAc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZqwebPjvmomJCyxks8Rcg5oun5e"],[1,"水果","香蕉","banana","","/bəˈnænə/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Yb2VbbaeCoeJDLxstJVcVUemn8f","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/K5qMba1ojoMdGyxE5G9c3GTLnmd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QkwXbhzF8o1LnaxbLspcGTaknnh"],[1,"水果","橘子","orange","","/ˈɔrəndʒ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/V3r4bzX4GoBCHhx17AYcWs2bnM9","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Ul9UbrkcMoa6fQxaPvbciD7Un5d","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QnumbkdGoo8UYFxRYLjcBDN3n5f"],[1,"水果","梨","pear","","/pɛr/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SuJnb0L2ooOY2Qx6stvckUgQnzd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DGxqbI72ioPNh1x6aRbcSyx9nah","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Vu2xbiueHowlAhxEJXNc9FRxnTI"],[1,"水果","葡萄","grape","","/ɡreɪp/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RRrpb4fj2oNxPBxIruacYX16nfb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZWrTbFGsEocz3yxkcinckyMGnQf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KTlebcq9ho49kexgFTkcP5Phn0d"],[1,"水果","西瓜","watermelon","","/ˈwɔtərˌmɛlən/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/WhsLbBu4woROJOxRSdFcSCcUnkg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RNjqbdCF5oj6IhxqkWXcXqPfn7f","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VImkbETIdoxN4hxkgxBchfGYnig"],[1,"水果","草莓","strawberry","","/ˈstrɔˌbɛri/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KYUNbnIaEox1TmxkYCuczqWqnug","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ChTXbkg7ZoBGx2xC82Yc1TvSnrz","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XA5Zb0h5lobccbxUbqjcltXonUd"],[1,"水果","桃子","peach","","/pitʃ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ESxsbqibtoRybaxDnNZcWvccnB7","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NhkKbqOR5oSlOyxvaOdcGZEDnbc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MF84bID0zouFmCxPzNScr54pn3c"],[1,"水果","菠萝","pineapple","","/ˈpaɪˌnæpəl/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BIgXbuR8EoKSA1xMaXwc3Mdln1c","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LZBwbnnPHol5OYxcw8QcUUKonBd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RWdSbAVrvoztnXxfAJBcwFT0npf"],[1,"水果","芒果","mango","","/ˈmæŋɡoʊ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XxqzbuajRoHt1ix4L8IcRW6Hn0d","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SN0ybO4i7oOiH4xlRvVcjsblnsh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/UA5DbZu0MoEupFx8OBJcYvtpnQe"],[1,"水果","樱桃","cherry","","/ˈtʃɛri/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KXUubUyw1ozp4lxQrKqcAuLvnGb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XZ4Tbm9uToSvTXxTVklcHswXnYg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HwIJb8lMXo0HiHxfyIjccHojnZg"],[1,"水果","柠檬","lemon","","/ˈlɛmən/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JBJRbEZuhoVyImxj98ccBNxPn2b","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TgHJbSvOKoCllbxz6UBc6CU7nVf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VtoKb0SDqofdLCxkVggcAx16nAR"],[1,"水果","李子","plum","","/plʌm/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VARHb0zU5oUURWxEBPocK3Y3nof","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MDsIbM7DPoCkqpxz4hAcqgq8nkf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Dk9gb9WEiok7tuxLqwNcQTZcnF1"],[1,"水果","椰子","coconut","","/ˈkoʊkəˌnʌt/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/E71gb7mFpovb3ZxLAhEcgjb4nFg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KN7RbNC3AoAkJsx9H2kccXJmn76","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BqD6bPKrIoLlEPx8LfDcoKb7nec"],[1,"水果","蓝莓","blueberry","","/ˈbluˌbɛri/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KDGTb5Zq2onRG3x8hwScb2WcnAh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XBZibI8uaoU57CxHvz3czRAmnth","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EB7WbH4fNo51FYx67XYc4mtrnNh"],[1,"水果","猕猴桃","kiwi","","/ˈkiwi/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TdErbhzfho1ux4x8JsUcodEInLg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PylLbPhLto3hggxcqiQcvJmNnug","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VUykb9fBuo47sPxCi8scs4Gfnve"],[1,"颜色","红色","red","","/rɛd/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Iw4BbyDXSoKoApx2CuvcWLSenEb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IazybtvcqoX7Xmxh3kEcm0GznVc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZKn2bh0ISou4aLxdItacbpH5n9b"],[1,"颜色","橙色","orange","","/ˈɔrəndʒ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OpZTbyomTosmg2xlX7IcRCY9n1f","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RPCYb0F8Kodh7ixxu73cy4c7nj4","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/WUWubPK6aoJkHAx4MFDcxF5NnOd"],[1,"颜色","黄色","yellow","","/ˈjɛloʊ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JKKzboe84oI8QGxcSv8ccHtmnma","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/WMPEbJlrRoAjewxNH9DczdKSnJb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Uk5SbZRmbo6N9RxyhV5ccNCWnZd"],[1,"颜色","绿色","green","","/ɡrin/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RJnvbWd0PoapDdxsd7Gc109Rnff","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HrOFbrlOdok5bUxUoSQcIET5nhe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JeM4bVoAIo0nWYxZz56cjCXzn6L"],[1,"颜色","蓝色","blue","","/blu/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TpOGbDI7QoWVVDxeNLocjCQtnyd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PXeibKNKboqiHcxbHkvc4mWInss","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KkjsbVZrhoxBzdxGLT9cEmo4nEb"],[1,"颜色","紫色","purple","","/ˈpɜːrpəl/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XPowbkN4toBsAYxbzMEcDAfEnWb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JUt7bVGg1oez2bxX7jLcwve2nJd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PsIJb05wBoSo2Axagt9cFN7qnhG"],[1,"颜色","粉色","pink","","/pɪŋk/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Tpvpb6ub1oNZxoxKNxDcaAzinXb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VopObH7ZXo77mUxDvlVcXAz7nAe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BKqrbbrCZovAr0x5mOPcLZfdnIc"],[1,"颜色","黑色","black","","/blæk/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ErOKbvABWor4Y2x9vtKcuXnVnjb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/F5bwbucBSoud9IxBUMrcfzcgnmf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CduGbskA1oNzZmxsKOmcg1rOnQg"],[1,"颜色","白色","white","","/waɪt/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/G4KebXU33oU4AAxLcQWcdC1innb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Kaj0bRjlao4IY1xha9scxf1nnYJ","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BanLbIHfOoNjTNxXlr9c1tRAnbg"],[1,"颜色","棕色","brown","","/braʊn/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Jy7mbrdARovDRMxAOvqcx5xTnoI","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QBeMbwVyHoZGG0xcK0Zc98plnxe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RRdGb6Weqo79n9x4e5hc93d6nHf"],[1,"颜色","灰色","gray","","/ɡreɪ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/T147bTPWBo7kNcxXXfZcIKtNn0e","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Agecbk7OXotswjxUV1AcKCJBnYb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZA8VbJXGwoEpkRxhVLTcbytcnWc"],[1,"数字","一","one","","/wʌn/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LuScbFAQkowLAQxBuOicgPUEnpf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/T5jbbp2ZxoWAmwxD26icnL5anTe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HOBXbkG4koVl7cxscIUcvmeOnmg"],[1,"数字","二","two","","/tu/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TdrjbYNiuo0G0nxi30ncUO5On6g","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LLx9bjSr9o8ueYxwiT6cSD4Vn2r","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/GJcubzwnsoQ1cgxfN8OcONFDnTb"],[1,"数字","三","three","","/θri/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZHf2bd9Bsot4ngxER4uc2NjrnYg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/StCbbyckjocotKxFLwpc7r7lnYc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Ag5ebXQYvoZdOUxxpCCcTZ70njh"],[1,"数字","四","four","","/fɔr/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Z6BKbydNLolZuAx2MDxc5w4Hnvb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TRDCbBU3Boj5CdxkWLscS9I7nmd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/R1ypbIbY2o5JExx3d4mcCwcknLc"],[1,"数字","五","five","","/faɪv/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MTqobi2lCoiRSux7IhJcDq8enZo","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Uy6BbAvscotbA7x0Nhccb2d1n2d","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RJDpbGarxoEg8IxelQRchT1cnpF"],[1,"数字","六","six","","/sɪks/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Ngjxbd5iFozPbcxXxHycloHXn0g","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/WuSHbg2k2o6vxDx1z2vcXJZmnKc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/B6Jtbh4vWoPg80xPdWHcEJtwnlb"],[1,"数字","七","seven","","/ˈsɛvən/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LbJHbWZsWoa0A4xCTjeczb6Qnih","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/AqX2bJllAothX5xgPm9cXBJPnSg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OSqabAO4ZowvW7x0ydNc8aCOnCg"],[1,"数字","八","eight","","/eɪt/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RfFFb7roEoVvq6xSmCQcw7ABn0b","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QNQxbC6Wgo1T7Rx9prccUo16nsf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TuhtbszR6oOI3wxrSShcRvi1nXa"],[1,"数字","九","nine","","/naɪn/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VJInbdtg8ogCxdxFw6ucWld9nDQ","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/GLYJbRoMjoTOXqxW5cVcS9pZnEg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CCJMbgvzlol3JUxe7iXcKHlRnqb"],[1,"数字","十","ten","","/tɛn/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/GZK1b8wO0oaCvwxPX2yc17jknof","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/UooxbPnVgo4COkxaoqzc8W6inib","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SAsFbYvoqokh4YxQzKic8wpnnEb"],[1,"数字","十一","eleven","","/ɪˈlɛvən/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/A2hEbzu7Io5CoxxsBZ8cOtKanIf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CuhLbJ9dyonRUjxN70mc3OeHn8c","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EWeMbFgE7oV41fxpnC4cuipMnHe"],[1,"数字","十二","twelve","","/twɛlv/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZohnbjHmDoO0bnx6p1ccQmdTnrd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TXPXbClqfoo59BxPTCJcPeWHn2c","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Lhp6bWE4IoIQY3x00oicrZ5znrg"],[1,"数字","十三","thirteen","","/ˈθɜːrˌtin/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Cz8XbGoWRoJ16vx9uo7ckF25nrh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SB29bqYxBoBU1Lxmq4gck2OWnUh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/AZygbXwPBoq8uzxgCY5cuxDAnPc"],[1,"数字","十四","fourteen","","/ˈfɔrˌtin/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Xei2b9Jq6ohN8wxhOZfcqRCZnCn","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RdV4b6zJToXJEKxxljYcqgCNn7d","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/YnBbbr20XoaoJwxiJOfcaQPLntg"],[1,"数字","十五","fifteen","","/fɪfˈtin/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NqdSbS2DLoopkOxjnh1cXbrZnbf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RaftbrBirod9kixMmOpc8BLBnWh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RthobYP5towTRlxAXGVcawNenLb"],[1,"数字","十六","sixteen","","/sɪksˈtin/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MJ7cbm2Cbol9NKxg7wBcbqfxnec","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ULMLblvkQoTXYAxhduNcmUIxnSx","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/WqgVbjnIfo0v7Cxuby6cHksKnce"],[1,"数字","十七","seventeen","","/ˈsɛvənˌtin/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Jj3TbSTxYo6UZwxIIcLco7NYnDH","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CrWIb9YIlotXR1x7gDUcKgYHnme","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LTF1bcCuGoqXpmxhlQicc9aWnkc"],[1,"数字","十八","eighteen","","/eɪˈtin/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/G9CCbtrF0oolqox24Boc3EvVnXg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Rdn1bRnaYoQay3x60jDcpIkxnKe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/K548boHMMo94OVxZYdQc0hp0nFh"],[1,"数字","十九","nineteen","","/ˈnaɪnˌtin/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PzEUb2y6Mo7fyExqQwfccHJ8nHF","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PJu2bGUdRospinxHaVkcpeLunKe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PkAgbcEn8oSttlxHp8ccXQ2vno4"],[1,"数字","二十","twenty","","/ˈtwɛnti/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Je4PbhsX9oTFzWxDcuSc4GYanbe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/GrjtbAbkvodNa4xf9U5cURhPnbc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NyKDbBTVdoEKS5x7G04cHG4Lngg"],[1,"数字","三十","thirty","","/ˈθɜːrdi/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RvwAbGktFoleGSxwLnpcRb5Rni1","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/GN5ObblstofDHExqeGLc7m8xnfg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QaVWb84pPoVC8bxuBrtcioddnQe"],[1,"数字","四十","forty","","/ˈfɔrti/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/U6xpb3a9doB1uuxCS4hcjU2wnEg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/K9osbesyDoYJ08xl9HYcZ9j1nQd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IBrlbaXEvotB7fxibO3cskNLnIe"],[1,"数字","五十","fifty","","/ˈfɪfti/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NCfpbNn7moyP8WxII4SczgyanVd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Gmw9bKnq6oH3SSxKaoTchpKin5f","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/M7CTb289QoFrnBxGyG6cHB0nnQd"],[1,"数字","六十","sixty","","/ˈsɪksti/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CD0ybdXCgoNg3UxGrFJcCNUEnlh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EqU7bgj2Do0gumxqYxmcpmd7nVd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DNyib3ZDNo9JVexNqkicLgfsn4c"],[1,"数字","七十","seventy","","/ˈsɛvənti/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XYDUbWDx4oKdIbx5UT5cuPJBndh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Iq9Pbi9OsocWYUxmXyOcnHhonNd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ON0Db9o7xo28P5xC662cvBa9nDc"],[1,"数字","八十","eighty","","/ˈeɪti/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZPecbo42yoIhUixoYIccB2jjnLd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LcKabMZKBou3wOxnTr6cXEv1nDh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MJ8Yb95xoozB4dx4SKUc10cEnZd"],[1,"数字","九十","ninety","","/ˈnaɪnti/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IBvkbzBesovG5ex0aibcVFPGnsd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DdAUbtzNfo9rrxxIdJUc0O9FnTb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/M8robdADIoH1k1xqOqdcDyDnnLf"],[1,"数字","一百","one hundred","","/wʌn ˈhʌndrəd/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZeZGbTEqgoAl0txQX2dc4g50ncc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/WJSdbe8M6oVpAyxBw0RcOqMynOe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NzxFbcBeroH0zVxUt58czIUlnob"],[1,"家庭成员","爸爸","dad","father","/dæd/, /ˈfɑðər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HqNgbRqH5oUkc0xsvUncTSfunXf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/GLPtb3lK2oxOrVxuKNZc7ERNnQd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NOL7bC2G9oot71xIdUicAZgfnGg"],[1,"家庭成员","妈妈","mom","mother","/mɑm/, /ˈmʌðər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SZUGbwHKfo7ZS5xJMKLcHq9innh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ALZAbbkcnoTZ01xApjcclI84nC8","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/K38gbW6PUo381uxCixRcSlk1nKc"],[1,"家庭成员","爷爷","grandpa","grandfather","/ˈɡrændpɑ/, /ˈɡrændˌfɑðər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BYdpbZoIVoU2Paxn9wDcglPQnEc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DTgzb3wEiofKqZxi1wMcEW1Hncd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FQ1ibM1lBoyT6pxlWMccKXuUn1f"],[1,"家庭成员","奶奶","grandma","grandmother","/ˈɡrændmɑ/, /ˈɡrændˌmʌðər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/U0olbxPHvothVRx3hsxcIpEtn6c","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SLZgb2mJ1oYPrixKwVucazVLnhe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/X8R3bSri3oug0Gx5Qt5cpmB6nkg"],[1,"家庭成员","外公","grandpa","maternal grandfather","/ˈɡrændpɑ/, /məˈtɜːrnəl ˈɡrændˌfɑðər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MV2Ab92Uwowos0x7RGccyTULnMc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/C1glby2FWoFkqBxfooqcq6binTc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NS6bbkaKoo156kxfUzPcewnsnve"],[1,"家庭成员","外婆","grandma","maternal grandmother","/ˈɡrændmɑ/, /məˈtɜːrnəl ˈɡrændˌmʌðər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TDMybsrNCouPUAxnEadc5saPnhe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FClxbhhEHoh7RExZsXFcFtwunnn","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/YpSgbxg6Ro3TRlxiBRwcm0knnbf"],[1,"家庭成员","哥哥","brother","","/ˈbrʌðər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Htpxbnhx6oe2HIxiNs9cTkpZnnc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/UtKdbpYNQol4YExjWoNcGp85nqd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DTsBbNjwQoWCH2x96oFcTeY1neh"],[1,"家庭成员","姐姐","sister","","/ˈsɪstər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BdgIbBBmIo3wgRxmbl6cwQxonXn","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/UKJ1bV5QmoY2j4xcKuacZKm8npb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/GxozbmZv6oOpEIxgpY5cYLtFnHe"],[1,"家庭成员","宝宝","baby","","/ˈbeɪbi/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RH5SbIGXJosk0nxuYCfcNTF3nJe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LpALb1SG5oyRDVxIKfTcvi5LnFe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BAKfbSayuouyR6x9NvcckKwTnAc"],[1,"家庭成员","叔叔","uncle","","/ˈʌŋkəl/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/YJo6bKKwko570Yx9arWcouvinNf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/R5ZYb1APXoXbHTxpjdQcu1AEn3g","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EThvbOUAJoLLzkxhv52critIntg"],[1,"家庭成员","阿姨","aunt","","/ænt/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZCqSb3DDLoovX8xSwRbcdopon0b","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MOnQbQ1JDo5S0hx1jIwc9bQTnZc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QBEwbQWCEompwbxOMNHcjHlDn3E"],[1,"人称身份","中国","China","","/ˈtʃaɪnə/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DjVDbb9r2oJSPRxHi3bcnekmnes","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KsDwbacfoorSBCxab9hcYEPinrd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/C5wRb7xbXoajSbxsDiQc69BvnBg"],[1,"人称身份","中国人","Chinese","","/tʃaɪˈniz/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/R0mobhTfioFIJXxbRMwclGAqnOe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OZw0b6pcVo1t2sx3ZZAcAU5Qn5g","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PwbCblunsoOgOVxaWkHc4GjgnJg"],[1,"人称身份","男人","man","","/mæn/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LUEjbLjthoyyy8xIVvecgRrtnze","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JR6mbHu3SopaXmxLRG9c313Dnsg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Tp3zb9vnhody0Ax50tkcrtEDn7c"],[1,"人称身份","女人","woman","","/ˈwʊmən/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/C1GDbY5TsoGdFBxO7cfcu0xwneh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PGLgbpS7MoAfVExmOOYc97FqnSd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QtPGbEU0moIhOyxqk0Xc2mbenuf"],[1,"人称身份","男孩","boy","","/bɔɪ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OtgvbALzZochlvxXdDscKdl7nye","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SO8cbzfRjo4NwZxJM9Vckr05nwf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Pc3ibRAC2oD78Ex3wClcIhJWnCd"],[1,"人称身份","女孩","girl","","/ɡɜːrl/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SuVbb2AOLoW1RVxLCwrcGpkCnNb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TFB4bYGsQopNZLxhFlUcUGFdndd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BWrhbrNXkoGCHox5wWMcxPSEnWg"],[1,"人称身份","朋友","friend","","/frɛnd/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/UgsobWHvMov0OExE60dcrRTtnVf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NUNybQVcAothsKxSMmYcRnJEnhg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VY4mbyAH3oaQuixplL9cZ0vunLt"],[1,"人称身份","同学","classmate","","/ˈklæsmeɪt/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/K9FPbb8ZrocRIUxbccbcSCyFndg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LwhZbsKXwojYlMxPFj9cL8tsnCh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KurqbmtPaofU8lxME7xckmzdnDd"],[1,"人称身份","邻居","neighbor","","/ˈneɪbər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QfunblatyogRvfxvf6kcCvjHnBf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ADgTbouLwocF7wxVGqOcLMe5n8e","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DBbgb4r59o22ZpxECuQckX2Cnme"],[1,"人称身份","家人","family","","/ˈfæməli/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/WOp0bQ7IBoqSiXx6nO3cr3FNnyc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KVcwbKZp4oMg3MxrsDrcYP6in5e","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/N2CAbRCCVoYfVoxjop5cOEfpn4c"],[2,"蔬菜","西红柿","tomato","","/təˈmeɪˌtoʊ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Pw3mbOhZ7oJhbaxwxaYcc9hNnNb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/W215bMnnSoPnMExadizckjmNnUc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MJMkbHb0Zo7SvQxuSoYcOXBUnPq"],[2,"蔬菜","土豆","potato","","/pəˈteɪˌtoʊ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ATo6blWqCoguB6xIx1McheI9nVf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DpGrbCTXVoMqvExTv7EcKC6Mnlg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Z2l1bdUMtoOCgQxzAoocUv7unWe"],[2,"蔬菜","胡萝卜","carrot","","/ˈkærət/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Q5NJbHEwFoyHW0x3lf0cEz78nbh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MPISbYoL6oYfUYxNmNpcSblYnrf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MNacbsoG4oi4nTxaFHFcUDFYntc"],[2,"蔬菜","白菜","cabbage","","/ˈkæbədʒ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FtdebWEsioP4Pnxp5VWccGVZnDh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QH85bsHiaoqZk0x3zuyc6QZYnEb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/N7KjbMMY7o9Xr1xv24rcKwK1nve"],[2,"蔬菜","洋葱","onion","","/ˈʌnjən/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Lb11bKKOqoXMR7xB3r9cLgxDn7E","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NsIFbCzHloPG0nxrKflcjd7On3g","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/F3HZbh3ZPoADxwxIOuPcpcDUnDb"],[2,"蔬菜","黄瓜","cucumber","","/ˈkjukəmbər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SsutbroKWoZZkMxIF3VcunUSnQk","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RRH6bJ2Umo40LSxmjrWcgW8gn1b","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HHIWbLgyUoGaUjx4grBcNmF0nOh"],[2,"蔬菜","南瓜","pumpkin","","/ˈpʌmpkɪn/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CdvNbLzsloUQV6x1Z0hcSvgPnJh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KBKUbADwLoyHrTx1VAyc73r4nJd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KhkVbSivYoyj57xrIdRcBNvHnQc"],[2,"蔬菜","茄子","eggplant","","/ˈɛɡplænt/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/YG7BbZ6Lvo2TqExB7i5cOno2nkh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZYgDbvGgKoTedaxPiKBcsHoEntg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OcttbYzGroLgpUxBe0GcCgWynLc"],[2,"蔬菜","辣椒","chili pepper","hot pepper","/ˈtʃɪli ˈpɛpər/, /hɑt ˈpɛpər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MTOabs82eo8cB7x41a3cnU6vnrb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MzL1binVQowsMEx84TpcQCavnOe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/AFGWbjL0joLwEJxWs8xc6W4VnRg"],[2,"蔬菜","豆角","bean","","/bin/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/R3qUbxCuAoGpKLxtkfZcU4glnUg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OQyFbCaG0og1tBxaLzocqDh8nGe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/C3NYbrcvsowWdPxPbinc6wjFnQc"],[2,"蔬菜","蘑菇","mushroom","","/ˈmʌʃrum/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/N0RDbxY7VoBVRTxLlmXcU6X0n4g","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HwU6b7lMyofk0nxvJQdcACbVncc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PbqgbZ68EoXragxf1lccO52nnqc"],[2,"蔬菜","菠菜","spinach","","/ˈspɪnətʃ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MWH5bffytoDQSBx02Xqc8iH9ndt","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RJj7boGDJoF8oJxzRLwcYnV5nhb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Wf3pbaZkzo1XK6xf3cwcilSen9b"],[2,"蔬菜","大蒜","garlic","","/ˈɡɑrlɪk/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HACkbVz4BoIPCgxzrmEcwZhdnJh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BFvjbp2gsoydaZxHzs2cgDOinGb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IJ9nb1hcLoVWkexpOtAcFtzlnQ5"],[2,"蔬菜","姜","ginger","","/ˈdʒɪndʒər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/GhmPbYs3MozV0dxiWyQcvrGznmc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Rr17b43hporF0cxUAmGcHILznEg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Mmw3bYQuBofwOPxwLvVcy3o4nRb"],[2,"食物与饮料","米饭","rice","","/raɪs/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/W0QjbwJ35oNLSvxXkWicPPoUnZf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PtWWbCv2NoS6Jgx4HdgcFr9znmg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/GiGhbwVl8oFAuMxe2pucYpQdn7c"],[2,"食物与饮料","面条","noodles","","/ˈnudəlz/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PPQmbhkyro5sXdxRrhjc2ewqn5c","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/S5g8bqw5MooyUFxfs2VcgHO5n2m","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ATNGb5WADoNOqVxtcNncgn9rnhc"],[2,"食物与饮料","面包","bread","","/brɛd/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KHvIbzAMXoc6NZxpmAncU5F3nyf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QsvubDi4Co49IaxiGVHcIypNnpg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Jp9Ib2q7WoSRhYxs691cnq8sn7f"],[2,"食物与饮料","鸡蛋","egg","","/ɛɡ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TiUAb3XNSoUs7uxm6ZEc5OJ7nMb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Qkc0bFH46o4pWWxyWwUcA4HwnRd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KtIxbmhZiobKNcxgSIDc2Ep5nDd"],[2,"食物与饮料","牛奶","milk","","/mɪlk/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QSwZbpdJWoNwhdxrkkZcj0QAnHh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EfSTbpnPDopuetxAQUwchavUnyb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QmbOb32kwo0DJPxQzJoc8rX3nzf"],[2,"食物与饮料","肉","meat","","/mit/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OQTSbr24KoMI9zxIUBxcFDxsnlc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Lk4ybyDUDowviPxDMkFc14kMnXf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/UGBnbbqv1o3mBnxTEHvcrWoenBc"],[2,"食物与饮料","汤","soup","","/sup/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/G6SBbyO3Yo4DRfxwxppcQH1in9d","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Y06VbRX0so4reYxVb2JcmwWGnvg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NNgHb1gE5opNVdxOQSXceT9CnJf"],[2,"食物与饮料","糖","sugar","","/ˈʃʊɡər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/I55KbWaO7oUcqLxm9pDcSsJmnId","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/GR4fb7SwBoR96AxyA4IcV0J9nne","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IBbGbKjOIoQSNdxpsWhcWSkunrf"],[2,"食物与饮料","盐","salt","","/sɔlt/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Lm5obqtjoogkTGxpH1EcEdvonN3","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/T2vnbjxF3oE75txgsHQcdoUqnjc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Q30FbFmQboXUkPxcU4kcsmBSnid"],[2,"食物与饮料","蛋糕","cake","","/keɪk/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/P0v4bICUaolZYtxe6AVc40lfnvd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RJoEboIY8o0jRGxLeg6calOon1e","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/L4iIbJGUkoyYKMxE5VZcjGrjnlc"],[2,"食物与饮料","饼干","cookie","","/ˈkʊki/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/I26Pb9EXiopZeOxq05IcGqSinag","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Cwo8bmPA8okRUsxkV6Ic5Hi4nWf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DQ58bVDGhoD3NXxtOMDcb9ednBe"],[2,"食物与饮料","冰淇淋","ice cream","","/aɪs krim/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VgMMbYS1vorTeYx5vDxcjTjgnvg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/UUxtbfEaEoiOMExvVoucgN0Rnmh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SqvbbbmkCojHGyxjLwOc3UEVnPg"],[2,"食物与饮料","果汁","juice","","/dʒus/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MOr3bDGDWoZrbXxBC2xc5OxTnOf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Zn1nbQc3goTAtBx9Ls2cmwDunlf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QYnDbbgHbo4YXrxQxtmcfBLAn4d"],[2,"食物与饮料","茶","tea","","/ti/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PcvTblQaoomgW4xQfyCcxRDOnug","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/T9yxbqxT9onnJjxfQ3ycLFOknTb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/R2Fmbx7yHo1poQxUvICcqWJknhc"],[2,"食物与饮料","蜂蜜","honey","","/ˈhʌni/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BfT1bhg3WofdDbxEIwMct38BnXf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TcfjbodFToFEm4xLUjxcWdOfn5c","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RXUzb0OgQoE4bKxpE2yc58ytnCf"],[2,"植物","花","flower","","/ˈflaʊər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BfTgbf4BWoumU2x0L6QcoBC4n0e","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/P6z8bexwro5AmdxVvbwcstbrntb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KALjbRQTRo5eWFxLab8cPcASnKb"],[2,"植物","草","grass","","/ɡræs/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/X9GtbAwRAoxKMvxr9YOcb7XLnkc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KVNSboBJmozYxcxjn6BcCHiVnxe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OX8ebBWzYoxBhexDK88ceYddnid"],[2,"植物","树","tree","","/tri/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HzQSbIDyQoU21Nxlf4wc6Ln7nac","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JoS2buC8ho6i8YxZuLcclAYgnSg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NfOzbfEM4o2bXGxLIEWcG4PGnv6"],[2,"植物","叶子","leaf","","/lif/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CLy7bkBbXoJkhIxcnXSca5K9nDg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NYQabJOCroIcBmx32BXcKX1Inib","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/O6wTbKDLDoRK3ixuIGNcvDcwnjx"],[2,"植物","树枝","branch","","/bræntʃ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OHSzbn36iolYLExNSv5cF0tznLe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DGQ5b30MfoqFRLx9fWJcc70knnd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SLcObhErqokOovx93H1cN4AJnFc"],[2,"植物","种子","seed","","/sid/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XCC7b1X69o8clexv7C3cogd5nAc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BtCtbiznGoaqIGx6hl9cE01Fnjg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/L0DZb5h8zoznUPxEcSfcipUhn5e"],[2,"植物","根","root","","/rut/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OwN9bM1gvoCOR1xudfScuE5Zngh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HpjJbeCPvoHVQTxxjlhcuvSLnXf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RYAfbuuTdoQ8zFxJSJfcRhfEnU1"],[2,"天体","太阳","sun","","/sʌn/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ECgqbsTdno7LIaxhst7cxRrInGe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Ym6Ib3nymoX4TPxe0FvcQCdanhc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/U6YlbE4H9oot21xxB55cc4GEnA1"],[2,"天体","月亮","moon","","/mun/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MjdhbtMCIo32MSxTMs7cwpnEnfe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JjjwbmgUooIN6rxB14oc6RLwnRd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/AwKPbYhgmouxDax4Y2ocHFqBnue"],[2,"天体","星星","star","","/stɑr/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/McIUbHbZPo6jQBxt3xxcKp8PnTh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DU4vbg6RZoaruQxpjBgcEEkrnxh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QFnAbcC42ortkYxu9yfcTqVonWc"],[2,"天体","天空","sky","","/skaɪ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Vjo9b830coXQNgxkWFScglMUnKb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VKs3b4XbBoElNvxY1oBcGyctnib","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SOKibIwm0orVmUx9qXKcWCamncf"],[2,"天体","地球","earth","","/ɜːrθ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ArdsbWA7RovqCaxFStic5gEZnqe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XUlQbTkl9oCd8NxUdjsczyP2n4g","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Qe9vbsVPJoppHIxvVQScuaxunah"],[2,"天体","云","cloud","","/klaʊd/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ADVzbHxEwo3Y61xQYarc4k6Wn9c","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VGwpbQfj2oxCmTxGUUcc6mscnsf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BuTwbMCHhoX7T9xpDktcE9B3nwf"],[2,"自然景物","山","mountain","","/ˈmaʊntən/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/T7Rub9euoombmMxDT77c7dImnFg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DeZDbUIMZo3oPHxWXKrcrIRznge","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EDbYbwDIdofzftxUlQZcaByQnTd"],[2,"自然景物","路","road","","/roʊd/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EAnlbCt9yoaf8PxvqjPcJjcbnGf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/R6gpbjfpco5Rz8xD3WYcDWfmnAh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FvjIbS6gqok7CbxARfgc6MJynHb"],[2,"自然景物","水","water","","/ˈwɔtər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LdaHbuEXqoqueExMS9ccJczznrd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BybAbOpAMoiQ2gxiYBWcYJcyntk","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TMPFbUggwoXL1UxBh3BcuWVknCe"],[2,"自然景物","河","river","","/ˈrɪvər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OXcSbLhlJoFqMyxjWTsc4hgknbe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/YVCabhEs4ooz1BxaetLcFLy5nTb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NL2XbLKbSoQ89sxme2IcBFEinxe"],[2,"自然景物","湖","lake","","/leɪk/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CVoNbtvxLoiIVBx7DDxcIRcFnpf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VOoXbmhxTot7W7x1lOqcnovYnke","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZdAzbXJPFoySTsxswd5cO2NRn0g"],[2,"自然景物","海","sea","","/si/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Rl6Hb9cC9oLrtpxnkt4c26cinOe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PnXCbkfyjo1WXWxRqc7cmjN0nMd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LEVwbKNrXoq9cVxFT06cdiuZnFg"],[2,"自然景物","森林","forest","","/ˈfɔrəst/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KAyAbD3qjoiokkxHyVXcJQbEnVf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DYhXbQJtboOkzRxjimoc55swnme","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/N8OCbLzgVotRuUx4V1gcEHNNnJe"],[2,"自然景物","石头","stone","","/stoʊn/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/J9Qubqe9QoQp4ZxMymlcw9vcngb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/D5p7bquzdoAHUCxJ4JycXUqYn7g","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/C4EXbLFW3oAFkaxuhXecSZkIn0c"],[2,"自然景物","火","fire","","/ˈfaɪər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PGjzbb7TQoyuRhxPSSbcODwVnCe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IH5zbIzixoKI1Px4KItc7hiVnFf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ExHJbcMgxoQaNjx0hamcDa0Yn7d"],[2,"自然景物","雨","rain","","/reɪn/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Sd4bbP6wqoL8ZnxYwpMcR5y0nOb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BbwhbBjkDohNMXxzhxwccPyznNg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QWYIbJLxVobNIcxZwgDcjh5TntV"],[2,"自然景物","雪","snow","","/snoʊ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Ps0VbZLnUoNzaWxIgaQcvtbenuo","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ReuEbBs2GoCXd5xEG60c4ZgTnZe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EuZLbdqYooEmgxxNvVUcb1K8neI"],[2,"自然景物","风","wind","","/waɪnd/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KL7gbKyGRoxWokx8cYMcqJp4nIc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Moo6bhCSfo79XdxsQZXc1ZA5noh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QAltb07EQoWQk1xL5nXcB3OjnTe"],[2,"天气与季节","天气","weather","","/ˈwɛðər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HShtb8VASoDLAVx18KlcJXnenoc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/GzvcbulUqorXAsxyadJcetVNnKf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EP6dbzq1foVcfvxiRmucGZeznBd"],[2,"天气与季节","晴天","sunny","","/ˈsʌni/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/St9Sb7oe3o0fFaxsoPYc4yFNnAh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OxmsbHDNLoe6EsxcpAQcVCYvnXb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Qc6hboqECoZVdhxvgQCcvrvDnwg"],[2,"天气与季节","阴天","cloudy","","/ˈklaʊdi/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/T9qWbtSpnouJFAxggaQcOJXynmd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KSy5bPgteoNA6TxD53ic1uLUndf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JNDgb3JcdoCDiExy0wtcYxFVnag"],[2,"天气与季节","下雨","rainy","","/ˈreɪni/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Q58YbERkDoLGayxg3cwcNfIknuf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RVzWbG698oFEC6xxuhUcMqynnPe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/H0i5brngJoHMOwxmgs5cObnzndf"],[2,"天气与季节","下雪","snowy","","/ˈsnoʊi/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LBbobjJDmoSJ6txf5qIccXqGnBd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LprhblvYao8MUvx0c9acrd5indf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZtuebB8wDonLNcxPmIqcsVIDnCy"],[2,"天气与季节","刮风","windy","","/ˈwɪndi/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TgoEbYOeuoqSt2xXMIjc6QEDn0p","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Vm8hbyjZeoQ1k9xJPL0cjaiGnQf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PMzcbGW7doGcCMx4GUdcHMTEn2b"],[2,"天气与季节","春天","spring","","/sprɪŋ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RouHbicBkoA1hMxLdIscF4X1nvf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/R2S2b8X8EoodMgxup4Ncud9wn8P","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OSyxb42qvorJTxxi5x8cvkqhnKb"],[2,"天气与季节","夏天","summer","","/ˈsʌmər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Tb8Obs0zoo1YspxJt8Acr2g4nNg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ALFbbXhyIobgfmxF2t6ccX0tn4c","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Yq6xbVLQboZTQYxrrnVc6s3DnKe"],[2,"天气与季节","秋天","autumn","","/ˈɔtəm/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VKHTbWFIxoIf2AxLZPRcNfaOnFd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CqKYb6WM9oeuWOxCQ7kcGuqYn3c","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XW44bhhRmo8b1lxDiYicQE8Hnvg"],[2,"天气与季节","冬天","winter","","/ˈwɪntər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MmRbbWuaDoAb5UxRa6ccmkWsnkh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Hnp8bkuphoOXqcxyC6jcnwUWnde","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KhT7bwZHAoKzknx53VdcEki9nid"],[2,"交通工具","汽车","car","","/kɑr/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FEYHbGVpLoSm6PxruDHcFzB9ngK","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DoI9bdMjOoKxOgxSe6dcHydwnPe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HnbUbSoEYo4DoAx9pAScr5rKnIf"],[2,"交通工具","公交车","bus","","/bʌs/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VJuVb00pCogVegxO1cRctYGcnWc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/AisIbz5NcoG7HdxMCbicHZPknQh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PXtsb9ERNooA0BxVKtscO9LGnlg"],[2,"交通工具","自行车","bike","","/baɪk/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CqidbvrFto8egUxfSQDc6csonQg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/WNvobQRykoAh34x6ZkJcunSanmg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FRtmbfAkBoiiiNxPHwScQWWSnuh"],[2,"交通工具","火车","train","","/treɪn/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PhxMbe1OCo5L3TxiHlsc4RZAnmd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/W61ebKzeioZZpPxu27Pcj8ffnhc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ERnHbHqn1oCG8Ox5PM5csESDnEd"],[2,"交通工具","飞机","plane","","/pleɪn/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/GDjcblkGqondrlxgEJLcD5G4ndh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HLcnbFNtyoYcp0xZf9JcMEzsnVe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZlKgbLsT3oiLOzxdmQhcCsD4nQb"],[2,"交通工具","船","boat","","/boʊt/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/F0xQbPXcYogWJbxG6FScgFWTnug","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XzYzbfctkok5ngxEOeZcjMUGnWp","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Ph5PbgF2coAfhaxe9Pycwu6Lnmb"],[2,"交通工具","出租车","taxi","","/ˈtæksi/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MJMLbvAr8owDNaxerAncxQPMn5g","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/D0P8bvJTqoefwKxSrSDcYroYnxb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NiMMbQ9kfozQgBxE9X4cXPH9nWc"],[2,"交通工具","地铁","subway","","/ˈsʌbweɪ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Dw7rbbpxsorL9pxNyBAc66RhnMd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QWdGb9lR8orcjsxv3u5cL79pnNh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HgGNbazSDowyIkxPz9Rcrkpsneg"],[2,"交通工具","卡车","truck","","/trʌk/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/W5HFbhWJ7o1PrfxBNklcaot8nid","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CloLbc6WxoidPUx4BCucXkjbn2f","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/A4FObn0D7o4cZExpP13cNmIQn3b"],[2,"服装","T恤","T-shirt","","/ti ʃɜːrt/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/YHdpb69lfoPq6Xx5CgVcgYTenpd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FCzlb2q7KoLLEfxUISIcU68RnFg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/P2tCbEa6Do5trqxEvvLc3Y0YnBb"],[2,"服装","衬衫","shirt","","/ʃɜːrt/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OD5bbpgcDotB29xWipGcPAranHg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Kv7qbVZUdo48jEx7rIecRwa5ntb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FCRvbojHto9BzVxZAjCcSWeGnrz"],[2,"服装","外套","coat","","/koʊt/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HD5sbGIySo26FkxrOppc9gx0nUf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OHIHbtOwKoL2ScxJdOHccanHngd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FHOJbliZSobM0ExJUjUcHETonph"],[2,"服装","裤子","pants","","/pænts/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BGSObCzzhoTNq9xoP7HcSfAsnLd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DEcYbeydJoBc7GxTgfDcMweUndJ","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PIlWbDzlgoj9IVxJJvTcBcPennh"],[2,"服装","裙子","skirt","","/skɜːrt/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IlNXbXU0uoRHPexAI30cFtQonpb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RqtBbTfOTo35rexp1CncJC1Tnrd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RRgFbKXoBozMEtxRsqQcpeuInUe"],[2,"服装","袜子","socks","","/sɑks/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NRAkbU1zmouLmQxkFUScZCUTnae","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Y7vBbHeNqocWF9xCLspcwPD1nrh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Fe1pb1iG6ocBI6xYSSNcuOmSn2g"],[2,"服装","手套","gloves","","/ɡlʌvz/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/R851b5q9eooQ7Zx5S1AcABu3nkh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/WSA1bjiMLo07nwxYki0cpGGkn5f","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Rk2Ebwd5soqUvHxk0g5cYznqnPe"],[2,"服装","围巾","scarf","","/skɑrf/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/WNwJb7ajmoHjhVxIt61cUEuwnhb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZVKibmN8po5ZpfxgOk5czDVpnub","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/UtiHbBobGoaHimxxsZhcz5O4nNe"],[2,"文具","书","book","","/bʊk/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QJe3bRoyioAFDExefrrcPdCfn21","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XXutbqzhfoU572xhvv4cyuZZnnh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NGoKb8Dy6o7XX2x7K56cprzDn0S"],[2,"文具","本子","notebook","","/ˈnoʊtbʊk/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/M4zEbQYkrojE4RxSMescjaE4nvu","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TD7zbQfBmops4txlQ0FcKEKanPR","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EjMSbAMgloOtGkxHwfHcY3KlnOc"],[2,"文具","铅笔","pencil","","/ˈpɛnsəl/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Otj8bWUW1ojE54x6anjcerkin9e","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/F3mkbUIEAook97x2k5mcgalcnXb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/UoF0bqs9yoGuMsxd3RncLez6ngh"],[2,"文具","钢笔","pen","","/pɛn/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/UtvVbN1TaoCFdaxj3Ikco0ranTg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XoJmbgHdno2GpRx3vRych5oJnWf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RbXYbhhIIo5K9xxyl7ecqhIanMf"],[2,"文具","橡皮","eraser","rubber","/ɪˈreɪsər/, /ˈrʌbər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PQHQbmwv6oR674xHKFJcZANZn2b","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VtLhb00eKoQOVUxrZGec0N9hn8e","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/WeEyb3p3loMrrRxoYNicu8vTnpf"],[2,"文具","尺子","ruler","","/ˈrulər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QxCKbJwFqoBeqsxf3bRcZ0YdnBG","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PUUZbGkcjolpdhxJarkcFbvznFb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RMxEblPnCo3NJsxWvJscQreKnpg"],[2,"文具","书包","schoolbag","","/ˈskulˌbæɡ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/R7rCb1tYeotX3tx0AXXcm6cGnDc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RUObbuYluoOrfJxZ0hRcXGGwnyg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ICA2badcbo6zOsx0Q3LcqeMAnzb"],[2,"文具","蜡笔","crayon","","/ˈkreɪɑn/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XiNrbYmXho8U3exxNS6cXWxknFd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/AeCmbuVzXoHOxZxoLXzcxk6fn3f","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/G6B4bJPz2oMKaaxDE7HcEHb5nAg"],[2,"文具","剪刀","scissors","","/ˈsɪzərz/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Z8r4bxesLok2kux2SJUcH4ajnEb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OweOblkO9oRkr8xSVMIcWynCneh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BgMGbQzTwoLuGZxGPhvcT06nntc"],[2,"文具","胶水","glue","","/ɡlu/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ONFSb9L8IooiwjxyLiUcXND5nLh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FRGQbDv8PoAjw4xVjcZc1dW0nTh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/D7JWbOfwLot6u2xT6HBcilsfn5c"],[2,"文具","笔袋","pencil case","","/ˈpɛnsəl keɪs/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FNeEbzzCeorfHyx2yN5cppSRnDe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZjtUb7XE2owz82xhSPIcGIOdnQc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FML3b9Bs8oV489xt48Yc0kVinWf"],[2,"文具","课本","textbook","","/ˈtɛkstbʊk/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SdrHbTYpvoXEUKxrBJ2cWoH9njW","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/F6bab29rbo7oNCxe7rOcfiGLnQj","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/AQQdbs8e1oYM65xnVI7c2ykwnAD"],[2,"文具","字典","dictionary","","/ˈdɪkʃəˌnɛri/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Y56tb6W4aoFrLjxkNFSceW43nvh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Zm98bpU2xonx3uxuk6WcK2W3ngc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Wl6YbeGTEoFLjIxHohcclwsBn4c"],[2,"文具","画笔","brush","","/brʌʃ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CewTbkjItoTEkZxww34cXM2xnMg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/R09ybwNJXo9PZuxVZ2Tc0XXTnFh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PHv6bJ7Ocoqn6gxKcWwcUbCXnld"],[2,"文具","黑板","blackboard","","/ˈblækbɔrd/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KnombxJz4oAfhtxs5WucpRdanYC","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XswObP1mZoLGWDxtKV0ctZuon8c","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JeKRbq2tmo0jTsxUjD8cU9N1nFb"],[2,"文具","粉笔","chalk","","/tʃɑk/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QUKObqS6moxAzcxGzqZckLkRnAg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LYCobYhleoBcf2xVsm3cajkanRc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ByVpbkTQGoxCUOxGvUCcb1z0nue"],[2,"文具","纸","paper","","/ˈpeɪpər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/D4vBbwifwo9fu1xIqVMczzz6n7e","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Nk48b1IQMos1C2xG3gJca7FAnfg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TPpIbtA5RoxXVKxxL14ckTXfnSf"],[2,"学校场所","学校","school","","/skul/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MY7yb1noBo4UhVxD0SYcJhVDnee","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VIepbRafko6TSbxf3cXcMvoynv5","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LdghbyVw1oV1IqxJTXuchlqgnDe"],[2,"学校场所","教室","classroom","","/ˈklæsrum/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/WkQ4bV2j3oOUhtxsjWqcCkHCnWb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NBadbFo5qoVErHx8pascUZb9nWc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SwmCbqsAtoVSLExirAHcigbAnUb"],[2,"学校场所","图书馆","library","","/ˈlaɪbrɛˌri/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/YEO1b5np9oeBlsx40FDcIeB4neb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/U4YwbMpNpoOID5xGZ47c4Fbbnce","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZhOYbVbEvorGgkxkncMcqcWGnjb"],[2,"学校场所","操场","playground","","/ˈpleɪɡraʊnd/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Jw5obevr9oG1h0xFzOzc3hFznyc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZHijbWQ2Eok4ifxClqUc99tDnyc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QzKmbv9hHoBe40x9EGNcfUxBnlh"],[2,"学校场所","厕所","toilet","","/ˈtɔɪlət/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JaKHb9kPoo8Fyox8wZhcI95mnsn","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Gy1ebgBDToxyVcxB1wDc1GOLnEJ","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TWk0bE6W9oUTz3xBLCBchAQBneb"],[2,"学校场所","办公室","office","","/ˈɔfɪs/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EZ6Bb6wBvoBLozxGzIicXOqnnrg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EbiCbglzhoK9pJxSEj7cPW68nOh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Kc3rbrJAJobYFRxe8QvcfZpdnLf"],[2,"学校场所","食堂","canteen","","/kænˈtin/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/GTWMbHOmdoebfzxY2Zecv4sanIh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/U0AybpbIRoA43PxE2Vbcmkhwnxc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/F2jmbdhbPoGjEzxV71Nc8V9GnYe"],[2,"学校场所","走廊","hallway","","/ˈhɔlweɪ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/A6Upb4fwIoFwkNxzjRdcSfK9nXd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FiYwbrD5CojRmWxbjqJcpiJsngd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VbEFb75FvoXoCaxhB2RcfKaonVb"],[2,"职业","老师","teacher","","/ˈtitʃər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TuMdbo4HdolrmFxosVScth5Bn1b","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DOZpbSbTQoaVZixngUbcg00vn4g","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZpWvbncthopHr0xZjuOcpXohn7c"],[2,"职业","学生","student","","/ˈstudənt/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PHMQbFJdSorxLkxCfQkcHabSnwc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VIo3bDxTJotxpXxZKuwcOPFTnnf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/I75fbqXa2oVscAxC5tDcYL7Mnvh"],[2,"职业","医生","doctor","","/ˈdɑktər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KeO1b4djoopf1Zxd1Bicj83bnTh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Ys2ObTEctoKuVFxmDF0cLgWJnLc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Pdxcbi4bMo5BI6xJjZmcSERInGc"],[2,"职业","护士","nurse","","/nɜːrs/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FTDMbvkbwobALcx4CeacvWy7nZb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XljmbdrS9oogBCx88J6cbaL1nLc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ON8EbJicZosrEIxnKSzclntXnld"],[2,"职业","警察","police officer","policeman","/pəˈlis ˈɔfəsər/, /pəˈlismən/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PIvZbJW9oop31HxYcPfczng4nfh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/T4FsbN2faoVSysxICOycNJe8nmd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KoyFbUeZioy9S8xgGSbcc4A3nXR"],[2,"职业","消防员","firefighter","","/ˈfaɪrˌfaɪtər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JxL7bsuoVoVtG9x0qG4crSDVnvf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/GQqebGBtpokqlNx6U4gcMimlnxo","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PEnbb3tDooMNz3xqLPPcJ6PznGf"],[2,"职业","司机","driver","","/ˈdraɪvər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Q21Gb3ZMiozGahx06wDcuIFznRf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Ew77bueKGotjaPxFUKEcYGDpnQb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QkIBbTMaWoCnWCxkmObceRrAn2M"],[2,"职业","工人","worker","","/ˈwɜːrkər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/C5xqbt3pjo74C7xnbw8cPDdongI","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MLIxbB2yTow1LSxaIe2c0yPHnGd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SITmbfCSSo5ULExgkcpcLVxnnTc"],[2,"职业","农民","farmer","","/ˈfɑrmər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CWo0bGmOioNJbfxZYpScOAFvn3g","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HXX2bFxfwobIauxtaXXcRs45nbb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DJOubWaR3o1yJHxwSBlcqUE2nyd"],[2,"职业","厨师","cook","chef","/kʊk/, /ʃɛf/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/GHLFbLTzPolfVTxWoSecpDYNnob","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Z6X1bWrTConk7xxKueSciavnnBb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CLYKbI22hoObEXxCC4hcSIeXnBd"],[2,"职业","服务员","waiter","waitress","/ˈweɪtər/, /ˈweɪtrəs/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XRGnbLnQHoGLIKxtCPjcss82nho","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Oa26b9W1zoq2wexDQJgcwgRln3d","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/A6kebVqEmoM5nzxb8pycXPC5njd"],[2,"职业","工程师","engineer","","/ˈɛndʒəˌnɪr/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KNURbw91dobbXlxwhY3cPS3TnHc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/AhttbPAGDoCYRVxRc30cXSGdnbd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QZv2bdgkVoxdnLxYOWFc0XaHnUe"],[2,"职业","律师","lawyer","","/ˈlɔjər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NY2fbrfsPo9Nr4xCLOXcCPOynje","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NCBjbAf6koRCBfxcFXbcKJgwn9f","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VoArbekh9oN11Gxui7acAgwyngb"],[2,"职业","科学家","scientist","","/ˈsaɪəntɪst/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DXD0bOStPodjh7xru6AcZFcRnne","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FJBfbeG5qotdbGx7ZbJc9K28nCh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/A4SAbfuJXo2YOex4fozcZOVKni8"],[2,"职业","画家","painter","","/ˈpeɪntər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PHnQbDCUcoVJJsxhAa8c5lconub","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ImMAb2a8IoLnXnxQhpOczfCYnCP","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Uz7Obwqa5ocbEoxeAolcKcO2nid"],[2,"职业","歌手","singer","","/ˈsɪŋər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MIDnb26zqoqFrMxo04scnDc3nhb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DYQMbdWfqoBfFSxDL57cbZ5lnOg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZkfDb3oztoLoLYx1ELKc9DBJnVb"],[2,"职业","演员","actor","actress","/ˈæktər/, /ˈæktrəs/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PPqCbSlzDoDIHLxTLi1cSx0cn8e","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Ag0mbG19aoGuwixCiHpcO232nLb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/AoRvbMmjXo6Hb4xgM38ctYDvnEh"],[2,"职业","士兵","soldier","","/ˈsoʊldʒər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/AJ3Pbmj25oWKQ9xnZXScpwnxnlg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NU9lbrkkeo7BDKxxkh6cMzQXnDc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/E3Zlbk4C8oyoCExWKy6ckt8rn4e"],[2,"职业","飞行员","pilot","","/ˈpaɪlət/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RWhbbi6gBoFDVix1z6QcydUynce","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/GOoDbJuaGomNtfxd4D8ciOTlnYe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/I5ysbOVfgoIxcwx1vaXcrI7ZnDf"],[2,"职业","邮递员","postman","","/ˈpoʊstmən/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MxlHbptCZoCbQUxIyr2cZp4Hn2R","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/P2inbj9spoAzvzxrxFccdc50nLb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JMU0bKN6aoLrP9xVJfHcMgr5nRe"],[2,"职业","理发师","barber","","/ˈbɑrbər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EOCybeluaoMk9lxhAO7cq8IQnSb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BPnibiU1YohmkBxRe8ocuZ5Lnog","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JyEhbi4E7oBUQjxigPCch9NGnxc"],[2,"职业","售货员","shop assistant","","/ʃɑp əˈsɪstənt/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OQSzbq9H2ofQ1Pxgtbhc7m50nlf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Lu0wbLwLeoB609xPjeYcIAznnWc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PY3NbWlSOoqZcMx9sNycXfojnZm"],[2,"职业","经理","manager","","/ˈmænədʒər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DiLEbRgEYonawzxxWoIcS0QZn4e","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IwTDbUr8Fo2nKAxIAYGcq18Inod","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/A9YKbvWMYoWsnfxUB6CcZxJanpe"],[2,"职业","老板","boss","","/bɑs/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JLmebKewXoO12jx3Wa5cJoO2nBf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EJ9BbhVZ5ougCJx8mkXcx0TWnrd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XgUHbaNBooOew2xA22rcCABsnAe"],[2,"职业","牙医","dentist","","/ˈdɛntəst/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PV7fbOtHAo6XcGx95zpcNcBEnAe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CY4ObvUijoksQ4xcfYtc6OYWn9c","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Iooxb28gaoAsVTxNjOPcUEkQn9d"],[2,"职业","记者","reporter","","/rɪˈpɔrtər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/YfHQbekp1oMNyDxDNj0cU0Jnn7b","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Ug1Bbv48YolvowxcKLPcsfRcnpe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VkI8blndoo1oAGx1vqecfbnbnwb"],[2,"职业","摄影师","photographer","","/fəˈtɑɡrəfər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QOLybEF6ToGiz5xSD1EcJ2kGnyf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OI5ub55Zjox7qNxeZ3NcnIZTndb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QQKubORenoP2ELxc0iWc3Tzgn5b"],[2,"职业","会计","accountant","","/əˈkaʊntənt/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/GjynbGaquoVNGVx17qocUiOBnZg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RXXqbBoy5oP0lnxYJFIcd9ssnvb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/K7KNbMjKDoL9sOxFb1DcKJ0gnld"],[2,"职业","面包师","baker","","/ˈbeɪkər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DvbHbKfjyoq5q3x6DEEcMuxdnO2","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IFujbmHoGolrcfxAbfwcFEC3nnh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HwPnbkPgnot4vqxsYjPcmkZRn9d"],[2,"职业","兽医","vet","","/vɛt/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ObTFbWqEAoXU3mxq2dtcRE8Inmc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/UhmebJHLuoF59jxX25fcLqc3nwh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MdTibfbufoJpeQxdhEOcXLE0nNe"],[2,"时间与星期","今天","today","","/təˈdeɪ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SRYKbZcUToIdM3xxnG9c5CI6nHh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MQncbUnCSobbvexecE0cTwjanWd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FIM4bsqgDoHle7xOSBQcLsxOndc"],[2,"时间与星期","明天","tomorrow","","/təˈmɑˌroʊ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KztXb4MheojTbqx2UXYcwnElnCh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/T3qZbCU30o5rPCxmwsEczvglnAf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/GNpfbmgxeoECPHxW3BKcKfZ2nEd"],[2,"时间与星期","昨天","yesterday","","/ˈjɛstərˌdeɪ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VzpXbyoraoghTxxFbJ7cXC7xnsg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CFsXbxbX0o4lWIxAtmtcVzIinSd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MudLb08Tro1pmjxUQRtcbb4GnXb"],[2,"时间与星期","早上","morning","","/ˈmɔrnɪŋ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HhbJb3hxvofHYGxetF7cohOenWf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RXI2btRo9o1SJVxWYgrcJgFInvc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HeSlb2PTYoEdHtxQeM0cqUaYnqs"],[2,"时间与星期","中午","noon","","/nun/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/GzP4bUcSAoSSzPxc8DdcV514n0e","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SbPgbVd6FoM5xPxGybycc9cynzf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XFW4bwyIDoIqxcxT2y0cE6O6nwd"],[2,"时间与星期","下午","afternoon","","/ˌæftərˈnun/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ChJRbUncVotwj1xZMmbcegjNnRb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/GzaKbDuRwoXvKuxKqQAcEfe8nrd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Zt0eb7zneosAoGxBIZfcPHQ2nFh"],[2,"时间与星期","晚上","evening","","/ˈivnɪŋ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RsbYbHzMFo5oW5xtx2jc6r6mnAd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/N2BBbuw4po3yBExmu7Kcg8Jjn5b","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TqVNbRmcxoxaTwxj9klcp4MQnMc"],[2,"时间与星期","星期一","Monday","","/ˈmʌndi/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NNdrb033komEw7xxTo7cDuA2n3c","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SBASbvmu2oGPqaxaG1gcELH7nvc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QwDXbeuWGoh5FJxxtupcLJjEnZf"],[2,"时间与星期","星期二","Tuesday","","/ˈtuzdi/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZyEhbujztoos68x79mGcL5AEnXc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CAKzbnP0hoZqPAx1K6PcCxS8nHf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/B8wNbBfXXoGoUmxTk9McdxCCnde"],[2,"时间与星期","星期三","Wednesday","","/ˈwɛnzdi/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DnnybdzQko2bzpxqJeycB92inNg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/I8h8btCfxoTdJex53nicJBffnBe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/H2Umbl5cIorWyFxcF10ccxyXn2b"],[2,"时间与星期","星期四","Thursday","","/ˈθɜːrzdeɪ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IHg7bxckNoyJM3xwHPucoHIXnyd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IZxlbVipvoXLFRxjgCmcFE8CnCg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Fa6Ib9ue9oeZXmxE4uPcBcERned"],[2,"时间与星期","星期五","Friday","","/ˈfraɪdi/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/AvOoberMCokh9yxbbkQc11K3n9g","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BRu3btXRUont9BxUP0Cc2NmDnpn","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/M8xVbtBCCod6b8xZpZQcN2cHn0b"],[2,"时间与星期","星期六","Saturday","","/ˈsætərdi/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZUo2bjMw3oYGa4xBiAxcDLwznge","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/R87sbEQpooauilxuvYDcJlJgn1e","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/UL24b5CXtoibiMxWf13c5FDln1b"],[2,"时间与星期","星期日","Sunday","","/ˈsʌndeɪ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LqpQbTnu4o7XuFxSaUYcaRX1n6b","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HTaYbnHGHoTca8xwKoCc8zpYnuf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XeO9beFhaore3JxR6Zuc0t7gnqd"],[2,"时间与星期","一月","January","","/ˈdʒænjuˌɛri/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PAntb66sIo0Qo6xnW1zcv7FWnIc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/UcrtbQaLnoHo3NxCxZPc7GX7ncd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MhwQbG9GloE5pWxFHhXc9O4WnQh"],[2,"时间与星期","二月","February","","/ˈfɛbjəˌwɛri/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/YcKwbPXaKosSNzx546QcMyCunwd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MVdIb96AzonDDjx7rQccTfyHnzg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/L6E6b2ZFho1qe2x4wZKckcjvnCb"],[2,"时间与星期","三月","March","","/mɑrtʃ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EIfxbWArHoXDcSxnkU8cZP7snqf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OzH5bcpNIoC5PqxYngGc8UZCnKb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/H2yJbxYSko3tbNxxAsfcnRgNn8e"],[2,"时间与星期","四月","April","","/ˈeɪprəl/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LfAeb12vRoZYI9xOOcCc3tccnNx","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JNdNbwnTfofb76xmfQpc3tsinwe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Di0eb0ugBoyYqCxMKtRcsRUon8d"],[2,"时间与星期","五月","May","","/meɪ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HxJrbYp0OoosLVxjCLxcDPKMnkc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/E77ZbktaJo83MtxlbTBct1bPn1d","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IjiIbtIh6o3FK5x0RUbcjH7SnQh"],[2,"时间与星期","六月","June","","/dʒun/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LysXbvkvUopSBrxXahRcwXrJnKg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PF3ebhg1Loz93KxMYy3cN70CnUc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MOCbbATfqoXy1mx32BFcCMbcnqf"],[2,"时间与星期","七月","July","","/dʒuˈlaɪ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PkBAbGqk5otmapxz1kjcTBUin7d","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JaTcbVsWBoG5kjxhiLncg96Rnfc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CAILbZqNIoOD3rxNPyVcZQB5nmf"],[2,"时间与星期","八月","August","","/ˈɑɡəst/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JE7nbcs3lo0G3lxOGuBc0utJnUc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/A5kxbtqwFoobWkxxFMUc0uhIn0g","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XWYjbqVucokBZJxl7MWc2XWHnud"],[2,"时间与星期","九月","September","","/sɛpˈtɛmbər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RE07bIy03oR9G6xPeWLc3IZunvA","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VYtcb970XowbbSxUA8acfAQwnJg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LvRXbLvuboL68bxHTOdcKaOvnnf"],[2,"时间与星期","十月","October","","/ɑkˈtoʊbər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DfWzbwaEmoQAvOxJa1zckMKvnPd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/T4oobrilioTZU7xnrkDcgx7fnfb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XOjvbOzYcoXAbBxKdSXcew9Mnrf"],[2,"时间与星期","十一月","November","","/noʊˈvɛmbər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BGXQb1FPYonnuIxbBp9cw3psnpe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/J5ZWblLNcoetdQxU0A0c6WllnYf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QWGEbFRCFosSY4xXh0UcVPH8ndh"],[2,"时间与星期","十二月","December","","/dɪˈsɛmbər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QPfibS2mFoOMw3xvITucgZd0nSQ","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KL50b9pKqofPtWx2ayEc3hGbnvh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Irgcb3vS0oeRKRxq4OqcFiZVn0f"],[3,"动作动词","吃","eat","","/it/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ScNFb4UVtohS7gx0w3PcxYIinPb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TDyXb1axkoZ4PMxHozmcAtP5nbh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Gb1IbY8H0oEvzOxC2Xlc5cs6nlg"],[3,"动作动词","喝","drink","","/drɪŋk/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OATybjzzpo0RHgx7yWycw3Sgnhg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TKwwbwl0loVePBxngpzcAzmBnbg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TlG6bX21MocnFfxPUElcKB3Fnxe"],[3,"动作动词","跑","run","","/rʌn/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Fj25bXXuIoYd0Wxeztic4MFFnub","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PJU2bi4VWod8wLxHuYucmr3Bnvh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Dgt1bCRYXo8EuKxQX6Xc02qHngc"],[3,"动作动词","走","walk","","/wɔk/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/H1rAbAYEqolD71xpw1gcTwUPnnf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CaB9ba0ueou82ixtz9jcRDVVnvb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Uzc8bOwNjo7CAMx9Mfec4M4nnIh"],[3,"动作动词","跳","jump","","/dʒʌmp/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CQSDb7TOEoshpJx1XQwcY0xHnTd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QiLLb5ywmoUZvCxcjzWctP6pnWF","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Zt2VbuT9IorNG3xO70bc4FA9nxd"],[3,"动作动词","坐","sit","","/sɪt/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/B4mebFjaaomrEKxTjTecmhfvn2d","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XetjbsxWeogO2RxdOVjcbhzanXg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Uzh0beLBuocQFQxFoWzcazGUnLh"],[3,"动作动词","站","stand","","/stænd/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EIB7bx6SJouq8MxLncgcwzBLnNe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZFtIbGxwhodfYrx9P5aczrC3n3e","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MXqnbJ4GDoGU7VxNcJlcryFQnMg"],[3,"动作动词","看","look","see","/lʊk/, /si/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PQBMbp4hFowpJSxXNR1cp4yrnUJ","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OR3FbbdqtowXQLxI8R5czhWqnjd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/E7LfbuvvsoMTWdxCq3Xck4u3nVg"],[3,"动作动词","听","listen","","/ˈlɪsən/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SlMrbRC0oodwjrxt4ITczQHjnqg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SMb5bWvrxoOKFvxKp9ccJkbZntc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QreMbHUscoTvbExppkuc1ecAnec"],[3,"动作动词","说","speak","say","/spik/, /seɪ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/T4iBbFyobojdz9xuEfLcxgo2nbe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DCgWb3y04oXV9Pxs2omc7lqXntd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Mj6Db2aJco5h7lxCD7gcF1OQnMc"],[3,"动作动词","读","read","","/rɛd/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Uod9bYF1Ro5n8vx5YKgcvkJLnlh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LmoZbdw9so12RSxPCpkciJW3nlg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/K810b1LXxoU3VNxifkVcXqnonDd"],[3,"动作动词","写","write","","/raɪt/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/I7N5bLFdWof36VxIYRvcS2OUnaf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NvBWb78ZCoiCzzxJg8Vcjmv2nbb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BQKKbI9j8oEEmexvmFccM74TnCe"],[3,"动作动词","睡觉","sleep","","/slip/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MKtebLQNeowThlxy3eqc0IncnAT","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/V5UdbBsWMoXkSzxWMTwcCTHqnuf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Eo2hbDA60owIM2xnEIvc3mhCnXd"],[3,"动作动词","玩","play","","/pleɪ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NBTabePGsouD2QxzSx1cKQJ6n4c","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TJIGbQm3xoxDNvxJjWgcJRHXn7M","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MMP1ba6kVoh8xexPqsncHIoGnqc"],[3,"动作动词","笑","laugh","","/læf/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OWH7bnhKToKhMXxGLxucWidonlb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/GJ6YbX2W9oJiUXxn2RUctubpn7f","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/AQe3bJosgo58Hox9Se9coc9anbd"],[3,"动作动词","哭","cry","","/kraɪ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XtbAbsoMqo4h9QxarizcYtEVnQe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/C7jrbsnsYohYKnxQpAVcaJm4nKg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LEIJbpiNcomQi1xkRlycFD5XnDb"],[3,"动作动词","洗","wash","","/wɑʃ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MC2EbmqJro3xmzxXtiocSARYn9d","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NiTybQ9wkoPBzOx4kgHci3bUnPc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LXvibAVnnoqO9nxyY6TcILJLnhc"],[3,"动作动词","给","give","","/ɡɪv/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QBv4bcKhHohf8Axe9SHctLSpnKh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/S7YibiDmnoFK1FxQb3McKg9onmc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OD5xb8kyjos1jMxgyjLcVkVSnFd"],[3,"形容词","大","big","","/bɪɡ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SI7sbDTEHo8p8JxJpQwcLH7OnFf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/GDapbHD9AomgKZxlIUic6a4jnec","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/E5wvbHvrGoSCpKxTfUecbYr9nff"],[3,"形容词","小","small","","/smɔl/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MMMQbbv4EoDHZUxxum2czu2anfS","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ItOMboNoFoM36yxdDEicnmMFnaZ","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BLUsbM9aroLsjqxyDS9cOFSsnJd"],[3,"形容词","长","long","","/lɔŋ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IGLNbZjHHoDcHTxL9epcL5iTnHf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XVBab2sWPo0WiYxBPAtcHesmnQh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QO3sbvvgIocD0txJo38cIjnwn4D"],[3,"形容词","短","short","","/ʃɔrt/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KxtDbcQ5foylEvx4txfcL5BLn1e","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BxE3bxWkUoUkSvxeW61crE4Hnkh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/WLgMbjODtoFk0IxCTMbc4Y4InXe"],[3,"形容词","高","tall","","/tɔl/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FpOwbSorTohZvsxntNSckThmnvS","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LvCPbpurpoCe88x2rcDc1Gslneh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CsXPbUcGnobpoMxW5GtcAKOhnff"],[3,"形容词","矮","short","low","/ʃɔrt/, /loʊ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Sp2Db1PuwoAS2Ux6EZRcra3wnLh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IZ5HbHYyRo6sW4xah0pc8Uz5nvb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Vb7tbycm7oHIDfxQKTycHGGanmf"],[3,"形容词","多","many","","/ˈmɛni/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HSxwbBrqhoZOZFxP9MpclAYtncf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Lkjwbo2lWoPncRxlYhrctyhpn4b","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/V1i3bYw3DoPn5nxbVkncufY0nNc"],[3,"形容词","少","few","","/fju/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FnZaboZXqotr9bxBNADc8If8n0e","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JVhobg7KzoqOQuxgz4pcaAwznyb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TZoTb7D0boCZr0xu62scsFKnn8d"],[3,"形容词","好","good","","/ɡʊd/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FTuibTqAKobnhyxijVTcbhPrnIg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Q72GbYLnOoiiWjxzqzecrbYwnFu","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IvWabkD7LorjGax8MSwc39mUnkf"],[3,"形容词","坏","bad","","/bæd/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NOUbbEkCeoqdAixdBolc3AWQnXg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JJFlb2cvPooJ9QxHl5ocJYV9nKb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Rrtzb2HABo29byxbfy9cQscJnVe"],[3,"形容词","热","hot","","/hɑt/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/E3wXbVc2Uo27FmxLEpTcWnqMnnf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/T6gQb8QMto3d9NxhyZYcLuIlnvc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TGOGbq7MSo06HmxC3TPcPoU0nfe"],[3,"形容词","冷","cold","","/koʊld/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IV8abKuVto2BpLxpdNrcpAFanwf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JOxkbcSScov905xu3JlcgHQYn2j","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QK5Xb3z6aoIGh6xcnuzcJPuvn0e"],[3,"形容词","快","fast","","/fæst/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IboAbEJRIodHh1x1bjGcqndHnRh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KfBvbyTQdoJVVIxSASScJlJUnsc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Var6b1KBioNCdrxYCi3c81gLnuc"],[3,"形容词","慢","slow","","/sloʊ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LHE3biFIOoS8llx1N0rcVLvbnTh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NrdJbS7rdo6nt4xzqaNcg6uDnOb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/WN4Abm2Uho9XKDxBy7AccuQpnmh"],[3,"形容词","新","new","","/nu/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KJJUb5aPcovfgzxDIuGcx9nhnsh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IgOLbeExpox2VwxXg2nckOvCnte","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VxcNbVADronPk9xL9TmcjVg0nCg"],[3,"形容词","旧","old","","/oʊld/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HiJeb2exjo4v59x0LAfce4hfnSe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Qk21b58SXo40o5xvRSXcXViqnkb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DG5KbCguqocj4UxX4q5cUAAcnBb"],[3,"形容词","干净","clean","","/klin/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/M5DAbe48WopFYoxB8PDcGJIqnBc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IsnPbGpFMojqiXxIHzkciFyunWe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KVGEbQ0f8oMX1HxASsLcdHlMnaf"],[3,"形容词","脏","dirty","","/ˈdɜːrti/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/O0P7bQgcPozv7IxaO3bcCtgSn6d","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/YAazbx6mqoUqx7xIqndcPQHunty","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TPzLbqwl9odYGvxqmc1chkTxnNC"],[3,"形容词","开心","happy","","/ˈhæpi/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QDgnb32CWozmT8xCfcpcaYBLnmh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Jdqfbl2fgoRsq5xjxjFcMiYFntc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TvkdbQc94ordgrxoTXwcEwVunIb"],[3,"形容词","难过","sad","","/sæd/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RQ2PbjQbUoRNqex1FjBc6SxQnFc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/A0CSbmgdqouvEJxYmm9cjEkwnDh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Oe9ybuPSgoZxIXxKOdzcv35NnEh"],[3,"形容词","漂亮","beautiful","","/ˈbjutəfəl/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Xxj7bWzeRoBsmlx0VNicRjRBnng","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RnLmbVEqVoiWQPx53xPcaNvBnzb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Eq1dbuQgjoMM5RxDXsdc47oNnWh"],[3,"形容词","丑","ugly","","/ˈʌɡli/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MoyLbbn0io7cQ3xOV0jcM9W8nrg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Vwrzbmv2PoVk4vxKAcsclUnHnRC","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NemJb4K1ho3mRQxT4OYcBlxXnvh"],[3,"疑问词","谁","who","","/hu/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SFWQbBnkBoqYrhx1LIocDoannSe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NVWBby30foBIgVxi2CLcTpndnYe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XxFEbxnC6o2tDRx5FelcuroYngc"],[3,"疑问词","什么","what","","/wʌt/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IpeMb5UWUo4Jq2xg07pcUGROnvf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CwUwbq2RyoRrArxetZacshs3n8u","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HNR1bHJkDofRgfxGC5ScTYYRnnf"],[3,"疑问词","哪里","where","","/wɛr/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MUxLblzpio42dfxJfYgc4FLLnLd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Su3AbbnAfo6rQJxOAdAcDr3Anyg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JijMbFds3o7RSxxLRmYc2sSHn3d"],[3,"疑问词","什么时候","when","","/wɛn/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NhUAbUjmzoB7G4xmAnjcuaq5nle","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZyRMbgkAqoUFZ6xQ9IMcRThNnjb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/C5iSbVO8lof5mpx0H4qc0qGpnmd"],[3,"疑问词","为什么","why","","/waɪ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XfswbB8LyoJQbXxds1Wc6473ngU","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/X4CKbu01PozwhWxjTLDcS9eUnKb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/S7QHb2woToegMixc1MucUd0inFf"],[3,"疑问词","怎么","how","","/haʊ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KAjibhfN0oY3H0xB74qcGv9dnRh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Xb9ub29E5oeYVwxPDuLc1lbfnYb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Y6UrbZGJ3oZrzWxFxqrcpGrAnkh"],[3,"方位介词","上面","on","","/ɑn/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DfWbbOrG8oAJ3DxZvKtcfQHMnTc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/B23Db4bJUogjfSxjHFXc0ZnMnkg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LK1SbrkuWo9VTuxavwMcqRDUnzd"],[3,"方位介词","下面","under","","/ˈʌndər/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/T5zCbFmi7oxLjSxRbM3cZhkznEc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OgnJbVesJolZOUxthOHckHwLn9e","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Inpab778So4x18xI4sVc3Y6KnTd"],[3,"方位介词","里面","in","","/ɪn/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SW2abuvkioBt66x26V6can6wned","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HFFpbEbJToomrVxybnLc11pdnbc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BAiqbG6YboOcSqxlSWLcf3KinRe"],[3,"方位介词","外面","out","","/aʊt/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HBCFbgx2OolkuTxGSWtc5X1anyg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SEa9b68rMo3K2Ix2X4wcdJUAndf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HbjnbnEUforgXXxrjzgcf8QbnJd"],[3,"方位介词","前面","in front of","","/ɪn frʌnt ʌv/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Y0yTbphdqon17txF1HlcML0NnZd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Kynqb5lOnohFRmxbkyxcNZf2nih","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/L6v0bOfCsodrEvx7912chvv9n4c"],[3,"方位介词","后面","behind","","/bɪˈhaɪnd/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CWYYbX6NdoQU2ixw2H9cVtbunOf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BQPAb22YZoQnfpxwzbWcAyyjnff","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZEJFbwNC3oQ6lbxZvNec7cgsnyb"],[3,"方位介词","旁边","beside","","/bɪˈsaɪd/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CvR9bUYIYoSknpxLmA7c0q7Ingf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QecLbmVBVosoWIx7ngBc9Ih2nWf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Ed9ObAXOdoqKvWxFXlacJTUbnI4"],[3,"方位介词","中间","between","","/bɪtˈwin/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RHBZbb33soxZojxMOUocvXmJnXf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SqsobzeoYokr4PxFhZCcL1V1nIc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Ifz8bl4oEopuNPx3B0qcvPXunKg"],[3,"运动与娱乐","足球","football","","/ˈfʊtbɔl/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/WmeCbCc5joNu2OxMfpKc4UZCn0b","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PmOAbrLY9oMinxxEXUtcmG27nQh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/O7U5bSXfJoYV2NxcKqocpQeontd"],[3,"运动与娱乐","篮球","basketball","","/ˈbæskətˌbɔl/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PTVMbw69JoBLdOxOcAUciWr9nrh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/R5JhbFynrorEORxJkxPcxBZznjf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/G2V4bgRnMovy0Tx2xsRc69V4nZg"],[3,"运动与娱乐","游泳","swim","","/swɪm/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RFTSbaoLgob7Dzxv7AAcFAmxn1l","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Xg0ubKjFJo1fgKx9rWjc2CzjnOe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PezLbMHdFoWLjjxIvF1cy5LKnUh"],[3,"运动与娱乐","唱歌","sing","","/sɪŋ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/S2ErbLiNuoE0h3xjzrNcRm12nBe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/U6itbioWyoZfWCxSZoicaZ7ZnCg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TRxfbtAMFoDFxrxLZzVcsA7Mn9d"],[3,"运动与娱乐","跳舞","dance","","/dæns/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PkzIb9mS1oGaJxx6oMRcybQznkh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZIaMbpqz7orzvFxouMHcmaKknZg","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QbMtbeh6houXSwxLKM4c2EeOnfb"],[3,"运动与娱乐","画画","draw","","/drɔ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/UIZ3bwHGAoxmz0xkAMYczCx7nnd","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZZnObe6c3oYFNoxQUQ3cAPO8nhe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/G5wGbjt9BowqGqxYTDPcZCERnze"],[3,"运动与娱乐","游戏","game","","/ɡeɪm/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SIB8b5weWo5ZoXxo13ichqhFnpf","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XgB9bszQ5oh6U9xuo2ScjZilnsc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LYsxbnIVPolpVhxgqKlc8hIPnkc"],[3,"运动与娱乐","玩具","toy","","/tɔɪ/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/F3H2bu0TFoLujTxcAxucKUc1neb","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OLBXb44otodQInxjHlUcy7cjnBe","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BQDUbKrftofK7Oxhw6Vc6NLQn9d"],[3,"运动与娱乐","风筝","kite","","/kaɪt/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ITxAbedySoebD1xH5lUcDxuAnog","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/S1vyb2gkroKtbwxUBUlc6sRVnLc","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NGEsbaRQDo0CIPxB6KFca8YKnQg"],[3,"运动与娱乐","电影","movie","","/ˈmuvi/","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LEedb0JIDohAjkxir6WcbU3jnlh","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/WNrVboyWsojaU7xRV4RcoHhWnab","https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Lze1b9bgloBYTyxmkf6cDkL7npg"]];
+const CATS  = [{"name":"日常生活","color":"#FF8F5A"},{"name":"身体部位","color":"#3FAF9C"},{"name":"动物","color":"#7C7AE0"},{"name":"水果","color":"#E4893F"},{"name":"颜色","color":"#D96C9B"},{"name":"数字","color":"#4C9BE0"},{"name":"家庭成员","color":"#6FA93C"},{"name":"人称身份","color":"#C2564A"},{"name":"蔬菜","color":"#9C7BD9"},{"name":"食物与饮料","color":"#2E9E8F"},{"name":"植物","color":"#D9A431"},{"name":"天体","color":"#5B8DEF"},{"name":"自然景物","color":"#A85CD9"},{"name":"天气与季节","color":"#42A46B"},{"name":"交通工具","color":"#DD7A5B"},{"name":"服装","color":"#6B7FD1"},{"name":"文具","color":"#C98A2E"},{"name":"学校场所","color":"#3C9AC9"},{"name":"职业","color":"#8E6CC9"},{"name":"时间与星期","color":"#4BA88A"},{"name":"动作动词","color":"#D65A79"},{"name":"形容词","color":"#7A9E3C"},{"name":"疑问词","color":"#C4703F"},{"name":"方位介词","color":"#5F8FD6"},{"name":"运动与娱乐","color":"#A9803F"}];
+const PAGE  = 24;
+
+const LS_HEARD="enlearn_heard_v1", LS_RATE="enlearn_rate_v1", LS_ST="enlearn_stage_v1", LS_ACC="enlearn_accent_v1", LS_WRONG="enlearn_wrong_v1";
+
+const state={ st:1, cat:"全部", q:"", rate:1, limit:PAGE, playing:null, queueOn:false, seq:0, bigId:null, accent:"us" };
+function lsGet(k,d){ try{ const v=localStorage.getItem(k); return v===null?d:v; }catch(e){ return d; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+
+let heard=[];
+try{ heard=JSON.parse(lsGet(LS_HEARD,"[]"))||[]; }catch(e){ heard=[]; }
+if(!Array.isArray(heard)) heard=[];
+state.rate=Number(lsGet(LS_RATE,"1"))||1;
+if([0.8,1,1.15].indexOf(state.rate)<0) state.rate=1;
+state.accent=lsGet(LS_ACC,"us")==="uk"?"uk":"us";
+state.st=Number(lsGet(LS_ST,"1"))||1;
+
+const items = WORDS.map((w,i)=>({
+  id:"w"+i, st:w[0], cat:w[1], zh:w[2], en:w[3], alt:w[4]||"", ipa:w[5], img:w[6], audio:w[7]||"", audioZh:w[8]||""
+}));
+
+/* ---------- 错题库（localStorage：词 → 连续答对次数，连对 3 次移除） ---------- */
+let wrongBank={};
+try{ wrongBank=JSON.parse(lsGet(LS_WRONG,"{}")); }catch(e){ wrongBank={}; }
+if(!wrongBank || typeof wrongBank!=="object" || Array.isArray(wrongBank)) wrongBank={};
+let wbKeyMap=null;
+function wbKey(it){ return it.en+"#"+it.zh; }
+function wbSave(){ try{ lsSet(LS_WRONG, JSON.stringify(wrongBank)); }catch(e){} }
+function wbN(){ return Object.keys(wrongBank).length; }
+function wbToItem(k){ if(!wbKeyMap){ wbKeyMap={}; items.forEach(it=>{ wbKeyMap[wbKey(it)]=it; }); } return wbKeyMap[k]; }
+function wbList(){
+  const arr=[];
+  Object.keys(wrongBank).forEach(k=>{
+    const it=wbToItem(k);
+    if(it) arr.push({ it:it, s:wrongBank[k]||0 });
+  });
+  arr.sort((a,b)=> (a.it.st-b.it.st) || a.it.en.localeCompare(b.it.en));
+  return arr;
+}
+function wbMarkWrong(it){ wrongBank[wbKey(it)]=0; wbSave(); paintWB(); }
+/* 返回 -1 不在错题库；1/2 当前连对数；3 已达 3 次已移出 */
+function wbMarkRight(it){
+  const k=wbKey(it);
+  if(wrongBank[k]==null) return -1;
+  wrongBank[k]=(wrongBank[k]||0)+1;
+  if(wrongBank[k]>=3){ delete wrongBank[k]; wbSave(); paintWB(); return 3; }
+  wbSave(); paintWB(); return wrongBank[k];
+}
+function paintWB(){
+  const badge=document.getElementById("wbBadge");
+  const n=wbN();
+  if(badge){ badge.hidden=(n===0); badge.textContent=n; }
+  const cnt=document.getElementById("wbCnt");
+  if(cnt) cnt.textContent=n+" 个词";
+  const list=document.getElementById("wbList");
+  if(list){
+    const arr=wbList();
+    list.innerHTML = arr.length
+      ? arr.map(x=>{
+          const dots=[0,1,2].map(i=>'<i class="dot'+(i<x.s?' on':'')+'"></i>').join("");
+          return '<div class="wb-item"><img src="'+x.it.img+'" alt="'+x.it.en+'">'+
+                 '<div class="meta"><div class="en">'+x.it.en+'</div>'+
+                 '<div class="zh">'+x.it.zh+'</div><div class="dots">'+dots+'</div></div></div>';
+        }).join("")
+      : '<div class="wb-empty">错题库是空的<br>去「听音测试」错几题，这里就自动有了</div>';
+  }
+  const st=document.getElementById("wbStart"), rs=document.getElementById("wbReset");
+  if(st) st.disabled=(n===0);
+  if(rs) rs.disabled=(n===0);
+  const tw=document.getElementById("qToWrong");
+  if(tw) tw.hidden=(n===0);
+}
+
+/* ---------- 界面记忆：关掉再打开，回到上次的页面 ---------- */
+const LS_UI="enlearn_ui_v1";
+const byId={}; items.forEach(it=>{ byId[it.id]=it; });
+let uiTimer=null;
+function curMode(){
+  if(document.body.classList.contains("quiz-mode")) return "quiz";
+  if(document.body.classList.contains("wb-mode")||document.body.classList.contains("practice")) return "wrong";
+  return "study";
+}
+function saveUI(){
+  const ui={v:1, mode:curMode(), st:state.st, cat:state.cat, q:state.q,
+            limit:state.limit, sy:Math.round(window.scrollY||0)};
+  if(quiz.on && quiz.qs.length){
+    ui.quiz={src:quiz.src, i:quiz.i, right:quiz.right, missed:quiz.missed,
+      qs:quiz.qs.map(q=>({t:q.t.id, o:q.opts.map(o=>o.id), d:q.done?1:0, p:q.picked||null}))};
+  }
+  lsSet(LS_UI, JSON.stringify(ui));
+}
+function saveUISoon(){ clearTimeout(uiTimer); uiTimer=setTimeout(saveUI,180); }
+
+/* ---------- 语音 ---------- */
+const synth = window.speechSynthesis;
+let voices=[];
+function refreshVoices(){ voices = synth ? (synth.getVoices()||[]) : []; }
+refreshVoices();
+if(synth){ if("onvoiceschanged" in synth) synth.onvoiceschanged=refreshVoices; setTimeout(refreshVoices,500); }
+
+function pickVoice(lang){
+  if(!voices.length) refreshVoices();
+  const prefs = lang==="zh"
+    ? ["tingting","ting-ting","meijia","mei-jia","xiaoxiao","yaoyao","huihui","zh-cn","chinese","mandarin"]
+    : ["samantha","google us english","microsoft aria","microsoft jenny","microsoft zira","en-us","english"];
+  const cands = voices.filter(v=>((v.lang||"").toLowerCase()).indexOf(lang==="zh"?"zh":"en")===0);
+  if(!cands.length) return null;
+  for(const p of prefs){
+    const hit = cands.find(v=>((v.name||"").toLowerCase().indexOf(p)>-1) || ((v.voiceURI||"").toLowerCase().indexOf(p)>-1));
+    if(hit) return hit;
+  }
+  if(lang!=="zh"){ const us=cands.find(v=>(v.lang||"").toLowerCase()==="en-us"); if(us) return us; }
+  else { const cn=cands.find(v=>(v.lang||"").toLowerCase().replace("_","-")==="zh-cn"); if(cn) return cn; }
+  return cands[0];
+}
+
+function toast(msg){
+  const el=document.getElementById("toast");
+  el.textContent=msg; el.classList.add("show");
+  clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("show"),2200);
+}
+
+function speak(text, lang){
+  return new Promise(resolve=>{
+    if(!synth || typeof SpeechSynthesisUtterance==="undefined"){ resolve(); return; }
+    if(lang==="zh" && quiz.on){ resolve(); return; }   /* 测试模式禁中文 */
+    const u=new SpeechSynthesisUtterance(text);
+    const v=pickVoice(lang);
+    if(v) u.voice=v;
+    u.lang = lang==="zh" ? "zh-CN" : "en-US";
+    u.rate = lang==="zh" ? Math.min(1.3, state.rate+0.08) : state.rate;
+    u.pitch = 1.03;
+    let settled=false, timer=null;
+    const done=()=>{ if(settled) return; settled=true; if(timer) clearTimeout(timer); resolve(); };
+    u.onend=done; u.onerror=done;
+    timer=setTimeout(done, Math.max(1600, text.length*120/Math.max(0.55,state.rate)));
+    try{ synth.speak(u); }catch(e){ done(); }
+  });
+}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* iOS 需要在用户手势内先"解锁"一次语音队列，否则后一句中文会被拦 */
+let ttsUnlocked=false;
+function unlockTTS(){
+  if(ttsUnlocked || !synth) return;
+  ttsUnlocked=true;
+  try{
+    const u=new SpeechSynthesisUtterance("　");
+    u.volume=0; u.rate=2;
+    synth.speak(u);
+  }catch(e){}
+}
+document.addEventListener("pointerdown", unlockTTS, true);
+document.addEventListener("touchstart", unlockTTS, true);
+
+
+/* ---------- 音频：优先用在线真人发音 ---------- */
+let audioEl=null;
+const ACCENT_TYPE={us:2,uk:1};
+
+function liveAudioUrl(word){
+  const w=String(word||"").trim();
+  if(!w) return "";
+  return "https://dict.youdao.com/dictvoice?audio="+encodeURIComponent(w)+"&type="+ACCENT_TYPE[state.accent];
+}
+async function playChinese(it){
+  if(quiz.on) return false;   /* 测试 / 错题练习里只播英文，绝不读中文 */
+  if(it.audioZh){
+    if(await playAudio(it.audioZh, state.rate)) return true;
+  }
+  await speak(it.zh,"zh");
+  return true;
+}
+/* 先播站内自托管的美音；失败再连线上真人音，最后退回系统英文 TTS（不会读中文） */
+async function playWord(it){
+  if(state.accent==="us" && it.audio){
+    if(await playAudio(it.audio, state.rate)) return true;
+  }
+  if(await playAudio(liveAudioUrl(it.en), state.rate)) return true;
+  await speak(it.en,"en");
+  return true;
+}
+function stopAudio(){
+  if(audioEl){ try{ audioEl.pause(); audioEl.currentTime=0; }catch(e){} audioEl=null; }
+  try{ synth && synth.cancel(); }catch(e){}
+}
+function playAudio(url, rate){
+  return new Promise(resolve=>{
+    if(!url){ resolve(false); return; }
+    let done=false, tm=null;
+    const a=new Audio();
+    a.preload="auto";
+    const fin=ok=>{ if(done) return; done=true; if(tm) clearTimeout(tm); resolve(ok); };
+    a.onended=()=>{ if(audioEl===a) audioEl=null; fin(true); };
+    a.onerror=()=>fin(false);
+    try{ a.playbackRate=Math.min(1.4,Math.max(0.5,rate||1)); }catch(e){}
+    audioEl=a;
+    tm=setTimeout(()=>{ try{ a.pause(); }catch(e){} fin(false); },6000);
+    a.src=url;
+    const pr=a.play();
+    if(pr && pr.catch) pr.catch(()=>fin(false));
+  });
+}
+
+/* ---------- 播放 ---------- */
+async function playItem(it, opts){
+  opts=opts||{};
+  const seq=++state.seq;
+  state.playing=it.id; paintPlaying();
+  stopAudio();
+  const okEn=await playWord(it);
+  if(seq!==state.seq) return;
+  if(!okEn){ await speak(it.en,"en"); }
+  if(seq!==state.seq) return;
+  await wait(240);
+  if(seq!==state.seq) return;
+  await playChinese(it);
+  if(seq!==state.seq) return;
+  markHeard(it.id);
+  if(!opts.keep){ state.playing=null; paintPlaying(); }
+}
+
+function stopAll(){
+  state.queueOn=false; state.seq++;
+  state.playing=null;
+  stopAudio();
+  paintPlaying(); setReadAll(); renderHint();
+}
+
+async function playList(){
+  const arr=visibleItems();
+  if(state.queueOn){ stopAll(); return; }
+  if(!arr.length) return;
+  state.queueOn=true; setReadAll();
+  for(let i=0;i<arr.length;i++){
+    if(!state.queueOn) break;
+    hintText = (i+1)+"/"+arr.length+"　"+arr[i].en+" "+arr[i].zh;
+    renderHint();
+    await playItem(arr[i],{keep:true});
+    if(!state.queueOn) break;
+    await wait(380);
+  }
+  state.queueOn=false; state.playing=null;
+  paintPlaying(); setReadAll(); hintText=""; renderHint();
+}
+
+function setReadAll(){
+  const b=document.getElementById("readAll");
+  b.textContent = state.queueOn ? "■ 停止" : "▶ 连读";
+  b.classList.toggle("stop", state.queueOn);
+}
+
+/* ---------- 已听 ---------- */
+function markHeard(id){
+  if(heard.indexOf(id)===-1){
+    heard.push(id);
+    lsSet(LS_HEARD, JSON.stringify(heard));
+    const c=document.querySelector('.card[data-id="'+id+'"]');
+    if(c) c.classList.add("heard");
+    renderProgress(); renderStages();
+  }
+}
+
+/* ---------- 过滤 ---------- */
+function visibleItems(){
+  const q=state.q.trim().toLowerCase();
+  if(q){
+    return items.filter(it=>
+      it.en.toLowerCase().indexOf(q)>-1 ||
+      it.alt.toLowerCase().indexOf(q)>-1 ||
+      it.zh.indexOf(state.q.trim())>-1
+    );
+  }
+  let arr=items.filter(it=>it.st===state.st);
+  if(state.cat!=="全部") arr=arr.filter(it=>it.cat===state.cat);
+  return arr;
+}
+
+/* ---------- 渲染 ---------- */
+function renderStages(){
+  const wrap=document.getElementById("stages");
+  const names={1:"第一阶段",2:"第二阶段",3:"第三阶段"};
+  wrap.innerHTML=[1,2,3].map(s=>{
+    const total=items.filter(i=>i.st===s).length;
+    const done=items.filter(i=>i.st===s && heard.indexOf(i.id)>-1).length;
+    return '<button class="stage '+(s===state.st?'on':'')+'" data-st="'+s+'">'+names[s]+
+      '<span class="c">'+done+' / '+total+'</span></button>';
+  }).join("");
+  wrap.querySelectorAll(".stage").forEach(b=>{
+    b.onclick=()=>{
+      stopAll();
+      state.st=Number(b.dataset.st); state.cat="全部"; state.limit=PAGE;
+      lsSet(LS_ST, String(state.st));
+      qset.scope="cur"; qsSave();
+      renderAll();
+      restartQuizIfNeeded();
+    };
+  });
+}
+
+function catColor(name){
+  const c=CATS.find(x=>x.name===name);
+  return c?c.color:"#8C7F72";
+}
+
+function renderCats(){
+  const wrap=document.getElementById("cats");
+  const arr=items.filter(i=>i.st===state.st);
+  const counts={};
+  arr.forEach(i=>{ counts[i.cat]=(counts[i.cat]||0)+1; });
+  const list=["全部"].concat(CATS.map(c=>c.name).filter(n=>counts[n]));
+  wrap.innerHTML=list.map(n=>{
+    const on=n===state.cat;
+    const num=n==="全部"?arr.length:counts[n];
+    const col=n==="全部"?"#FF9C63":catColor(n);
+    return '<button class="cat '+(on?'on':'')+'" data-cat="'+n+'" style="'+(on?'background:'+col+';':'')+'">'+
+      n+'<span class="n">'+num+'</span></button>';
+  }).join("");
+  wrap.querySelectorAll(".cat").forEach(b=>{
+    b.onclick=()=>{ stopAll(); state.cat=b.dataset.cat; state.limit=PAGE; qset.scope="cur"; qsSave();
+      renderCats(); renderGrid(); renderProgress(); paintQset();
+      const nb=wrap.querySelector('.cat[data-cat="'+state.cat+'"]');
+      if(nb) try{ nb.scrollIntoView({inline:'center',block:'nearest'}); }catch(e){}
+      restartQuizIfNeeded(); };
+  });
+}
+
+function cardHTML(it){
+  const isHeard=heard.indexOf(it.id)>-1;
+  const alt='';
+  return '<button class="card '+(isHeard?'heard':'')+(state.playing===it.id?' playing':'')+'" data-id="'+it.id+'">'+
+    '<span class="badge">✓</span><span class="spk">🔊</span>'+
+    '<div class="pic"><img src="'+it.img+'" alt="'+it.en+'" loading="lazy" decoding="async"></div>'+
+    '<div class="word">'+it.en+alt+'</div>'+
+    '<div class="ipa">'+(it.ipa||'')+'</div>'+
+    '<div class="zh">'+it.zh+'</div>'+
+    '<span class="zoom" data-zoom="'+it.id+'">⤢</span>'+
+  '</button>';
+}
+
+function renderGrid(){
+  const arr=visibleItems();
+  const shown=state.q ? arr : arr.slice(0,state.limit);
+  const grid=document.getElementById("grid");
+  if(!arr.length){
+    grid.innerHTML='<div class="empty">没有找到，换个词试试～</div>';
+  }else{
+    grid.innerHTML=shown.map(cardHTML).join("");
+  }
+  document.getElementById("moreWrap").innerHTML =
+    (!state.q && shown.length<arr.length)
+      ? '<button id="moreBtn">加载更多（还有 '+(arr.length-shown.length)+' 张）</button>' : '';
+  const mb=document.getElementById("moreBtn");
+  if(mb) mb.onclick=()=>{ state.limit+=PAGE; renderGrid(); saveUISoon(); };
+
+  grid.querySelectorAll(".card").forEach(c=>{
+    c.onclick=(e)=>{
+      const z=e.target.closest(".zoom");
+      const id=z?z.dataset.zoom:c.dataset.id;
+      const it=items.find(x=>x.id===id);
+      if(!it) return;
+      if(state.queueOn) stopAll();
+      if(z){ openBig(it); return; }
+      playItem(it);
+    };
+  });
+}
+function paintPlaying(){
+  document.querySelectorAll(".card").forEach(c=>{
+    c.classList.toggle("playing", c.dataset.id===state.playing);
+  });
+}
+let hintText="";
+function renderHint(){
+  const def = state.q ? ("搜索结果 "+visibleItems().length+" 个") : "点图画听读音，图片可点 ⤢ 放大";
+  document.getElementById("hintLine").textContent = hintText || def;
+}
+function renderProgress(){
+  const arr=visibleItems();
+  const done=arr.filter(i=>heard.indexOf(i.id)>-1).length;
+  document.getElementById("pbarFill").style.width=(arr.length?Math.round(done/arr.length*100):0)+"%";
+  document.getElementById("pnum").textContent=done+" / "+arr.length;
+}
+
+function renderAll(){
+  renderStages(); renderCats(); renderGrid(); renderProgress(); renderHint(); paintQset(); saveUISoon();
+}
+
+/* ---------- 大图 ---------- */
+function openBig(it){
+  state.bigId=it.id;
+  document.getElementById("bigImg").src=it.img;
+  document.getElementById("bigWord").textContent=it.en+(it.alt?" / "+it.alt:"");
+  document.getElementById("bigIpa").textContent=it.ipa||"";
+  document.getElementById("bigZh").textContent=it.zh;
+  document.getElementById("modal").classList.add("show");
+  playItem(it);
+}
+function closeBig(){
+  document.getElementById("modal").classList.remove("show");
+  state.seq++; stopAudio();
+  state.playing=null; paintPlaying();
+}
+document.getElementById("closeModal").onclick=closeBig;
+document.getElementById("modal").addEventListener("click",e=>{ if(e.target.id==="modal") closeBig(); });
+
+document.querySelectorAll(".actions button").forEach(b=>{
+  b.onclick=()=>{
+    const it=items.find(x=>x.id===state.bigId);
+    if(!it) return;
+    state.seq++; stopAudio();
+    state.playing=null; paintPlaying();
+    if(b.dataset.lang==="en"){
+      playWord(it).then(ok=>{ if(!ok) speak(it.en,"en"); });
+      markHeard(it.id);
+    } else playChinese(it);
+  };
+});
+
+/* ---------- 口音 ---------- */
+(function(){
+  const row=document.getElementById("accentRow");
+  const btns=[].slice.call(row.querySelectorAll("button"));
+  function paint(){ btns.forEach(b=>b.classList.toggle("on", b.dataset.acc===state.accent)); }
+  btns.forEach(b=>{
+    b.onclick=()=>{
+      state.accent=b.dataset.acc;
+      lsSet(LS_ACC, state.accent);
+      paint();
+      toast("英文口音已切换为" + (state.accent==="us"?"美音":"英音"));
+      const it=items.find(x=>x.id===state.bigId);
+      if(it){ state.seq++; stopAudio(); playWord(it); }
+    };
+  });
+  paint();
+})();
+
+/* ---------- 语速 ---------- */
+(function(){
+  const seg=document.getElementById("speedSeg");
+  const btns=[].slice.call(seg.querySelectorAll("button"));
+  btns.forEach(b=>{
+    b.classList.toggle("on", Math.abs(Number(b.dataset.rate)-state.rate)<0.01);
+    b.onclick=()=>{
+      state.rate=Number(b.dataset.rate);
+      lsSet(LS_RATE, String(state.rate));
+      btns.forEach(x=>x.classList.toggle("on",x===b));
+      toast("语速：慢一点 / 正常 / 快一点 已切换");
+    };
+  });
+})();
+
+/* ---------- 搜索 ---------- */
+(function(){
+  const q=document.getElementById("q");
+  const wrap=document.getElementById("searchWrap");
+  const clr=document.getElementById("qClear");
+  let t=null;
+  q.addEventListener("input",()=>{
+    clearTimeout(t);
+    t=setTimeout(()=>{
+      state.q=q.value.trim();
+      wrap.classList.toggle("has", !!q.value);
+      if(state.q) stopAll();
+      renderGrid(); renderProgress(); renderHint();
+      restartQuizIfNeeded();
+    },180);
+  });
+  clr.onclick=()=>{ q.value=""; state.q=""; wrap.classList.remove("has"); renderGrid(); renderProgress(); renderHint(); restartQuizIfNeeded(); q.focus(); };
+})();
+
+document.getElementById("readAll").onclick=()=>{ if(state.queueOn) stopAll(); else playList(); };
+
+
+/* ================= 测试板块：听音选图（+ 错题库） ================= */
+const QUIZ_N=10;          /* 错题练习每轮上限 */
+const LS_QSET="enlearn_qset_v1";
+const qset={scope:"cur", n:"all", order:"rand"};
+try{
+  const o=JSON.parse(lsGet(LS_QSET,"{}"))||{};
+  if(o.scope==="all") qset.scope="all";
+  if(o.order==="seq") qset.order="seq";
+  if(o.n==="all"||o.n==="10"||o.n==="20") qset.n=o.n;
+  else if(Number(o.n)>0) qset.n=Math.floor(Number(o.n));
+}catch(e){}
+const quiz={on:false, src:"quiz", qs:[], i:0, right:0, missed:0, locked:false, suppress:false};
+
+function qsSave(){ try{ lsSet(LS_QSET, JSON.stringify(qset)); }catch(e){} }
+/* 当前测试范围词池：全部随机 = 377 词；当前类别 = 阶段+类别筛选 */
+function qsPool(){ return qset.scope==="all" ? items.slice() : quizPool(); }
+function qsTotal(){
+  const pool=qsPool();
+  if(qset.n==="all") return pool.length;
+  return Math.min(Math.floor(Number(qset.n))||pool.length, pool.length);
+}
+function paintQset(){
+  if(!document.getElementById("qset")) return;
+  document.body.classList.toggle("quiz-scope-all", qset.scope==="all");
+  const sel=document.getElementById("qsRange");
+  if(sel){
+    const want=(qset.scope==="all")?"all":(state.st+"|"+state.cat);
+    if(sel.querySelector('option[value="'+want+'"]')) sel.value=want;
+    else if(qset.scope!=="all"){ sel.value="all"; }
+  }
+  const nKey=(qset.n==="all"||qset.n==="10"||qset.n==="20")?qset.n:"custom";
+  document.querySelectorAll("[data-n]").forEach(b=>b.classList.toggle("on", b.dataset.n===nKey));
+  const num=document.getElementById("qNum");
+  if(num && document.activeElement!==num){
+    num.value = (qset.n==="all"||qset.n==="10"||qset.n==="20") ? "" : String(qset.n);
+  }
+  const pool=qsPool();
+  const ob=document.getElementById("qsOrder");
+  if(ob){
+    ob.textContent = qset.order==="seq" ? "🔢 顺序" : "🔀 随机";
+    ob.classList.toggle("on", qset.order==="seq");
+  }
+  const cnt=document.getElementById("qsCur");
+  if(cnt) cnt.textContent=(qset.n==="all") ? ("共 "+pool.length+" 题") : ("出 "+qsTotal()+" / "+pool.length+" 题");
+}
+
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+
+/* 测试范围只看「阶段 + 类别」，不受搜索框影响 */
+function quizPool(){
+  let arr=items.filter(x=>x.st===state.st);
+  if(state.cat!=="全部") arr=arr.filter(x=>x.cat===state.cat);
+  if(arr.length>=6) return arr;
+  return items.filter(x=>x.st===state.st);
+}
+
+function restartQuizIfNeeded(){
+  if(document.body.classList.contains("quiz-mode")) startQuiz("quiz");
+}
+
+/* 为每个目标词生成 4 个选项（干扰项优先同类别、图片不重复） */
+function buildQs(targets, pool){
+  const byCat={};
+  pool.forEach(x=>{ (byCat[x.cat]=byCat[x.cat]||[]).push(x); });
+  return targets.map(t=>{
+    const near=(byCat[t.cat]||[]).filter(x=>x.id!==t.id);
+    const far=pool.filter(x=>x.id!==t.id && (byCat[t.cat]||[]).indexOf(x)<0);
+    const cands=shuffle(near.length>=3 ? near.slice() : near.concat(far));
+    const ds=[]; const seen={};
+    seen[t.img]=1;
+    for(const c of cands){
+      if(ds.length>=3) break;
+      if(seen[c.img]) continue;
+      seen[c.img]=1; ds.push(c);
+    }
+    return {t:t, opts:shuffle([t].concat(ds)), done:false, picked:null};
+  });
+}
+
+function startQuiz(src){
+  stopAll();
+  quiz.on=true; quiz.src=(src==="wrong"?"wrong":"quiz");
+  quiz.i=0; quiz.right=0; quiz.missed=0; quiz.locked=false; quiz.suppress=false; quiz.qs=[];
+  document.getElementById("quiz").style.display="";
+  document.getElementById("qEnd").classList.remove("show");
+
+  let pool, targets=[];
+  if(quiz.src==="wrong"){
+    const arr=wbList();
+    if(!arr.length){ quiz.on=false; toast("错题库是空的，先去测试里答题吧"); switchMode("wrong"); return; }
+    pool=items.slice();
+    targets=arr.map(x=>x.it).slice(0, QUIZ_N);
+  }else{
+    pool=qsPool();
+    const n=qsTotal();          /* 全部 = 当前范围所有词；也支持 10 / 20 / 自定义 */
+    /* 顺序模式：按该类型词表本身的先后顺序出题；随机模式：打乱 */
+    targets = (qset.order==="seq") ? pool.slice(0, n)
+                                   : shuffle(pool.slice()).slice(0, n);
+  }
+  quiz.qs=buildQs(targets, pool);
+  if(!quiz.qs.length){ quiz.on=false; toast("这个范围里没有词，换个类别试试"); return; }
+
+  document.body.classList.toggle("practice", quiz.src==="wrong");
+  renderQ();
+  saveUISoon();
+}
+
+function renderQ(){
+  const q=quiz.qs[quiz.i];
+  if(!q){ endQuiz(); return; }
+  const last=quiz.i===quiz.qs.length-1;
+  document.getElementById("qIdx").textContent=(quiz.src==="wrong"?"错题 ":"第 ")+(quiz.i+1)+" / "+quiz.qs.length+" 题";
+  document.getElementById("qScore").textContent="✓ "+quiz.right+(quiz.missed?("　✗ "+quiz.missed):"");
+  document.getElementById("qBar").style.width=Math.round(quiz.i/quiz.qs.length*100)+"%";
+  document.getElementById("qHint").textContent = quiz.src==="wrong"
+    ? "错题练习 · 连对 3 次就移出错题库"
+    : (qset.order==="seq" ? "按类型顺序出题 · 听清是哪个词" : "听清是哪个词，再选对应的图片");
+
+  const prev=document.getElementById("qPrev"), next=document.getElementById("qNext");
+  if(prev){ prev.disabled = quiz.i===0; prev.classList.remove("go"); }
+  if(next){ next.textContent = last ? "看结果 ›" : "下一题 ›"; next.classList.toggle("go", last); }
+
+  const opts=document.getElementById("qOpts");
+  opts.innerHTML=q.opts.map(o=>'<button class="q-opt" data-id="'+o.id+'">'+
+      '<div class="q-pic"><img src="'+o.img+'" alt="'+o.en+'"></div>'+
+      '<div class="q-word">'+o.en+'</div></button>').join("");
+  opts.querySelectorAll(".q-opt").forEach(b=>{ b.onclick=()=>chooseOpt(b); });
+
+  if(q.done){
+    const picked=opts.querySelector('.q-opt[data-id="'+q.picked+'"]');
+    if(picked){
+      if(q.picked===q.t.id){ picked.classList.add("right"); }
+      else{
+        picked.classList.add("wrong");
+        const r=opts.querySelector('.q-opt[data-id="'+q.t.id+'"]');
+        if(r) r.classList.add("right");
+      }
+    }
+    quiz.locked=true;
+  }else{
+    quiz.locked=false;
+  }
+
+  if(quiz.i>0 && !quiz.silent) setTimeout(()=>{ if(quiz.on) playWord(q.t); }, 160);
+  quiz.silent=false;
+}
+
+function chooseOpt(btn){
+  if(quiz.locked || quiz.suppress) return;
+  const q=quiz.qs[quiz.i];
+  if(!q || q.done) return;
+  quiz.locked=true;
+  q.done=true; q.picked=btn.dataset.id;
+  const ok = btn.dataset.id===q.t.id;
+  if(ok){
+    btn.classList.add("right"); quiz.right++;
+    const streak=wbMarkRight(q.t);
+    if(quiz.src==="wrong"){
+      if(streak===3) toast("「"+q.t.en+"」连对 3 次，已移出错题库 🎉");
+      else if(streak>0) toast("「"+q.t.en+"」连对 "+streak+"/3");
+    }
+  }else{
+    btn.classList.add("wrong"); quiz.missed++;
+    const r=document.getElementById("qOpts").querySelector('.q-opt[data-id="'+q.t.id+'"]');
+    if(r) r.classList.add("right");
+    wbMarkWrong(q.t);   /* 答错：收进错题库 / 连对数清零 */
+  }
+  document.getElementById("qScore").textContent="✓ "+quiz.right+(quiz.missed?("　✗ "+quiz.missed):"");
+  saveUISoon();
+  playWord(q.t);   /* 只播英文 */
+
+  /* 答对自动跳到下一题；答错留在本题，可以看正确答案再手动继续 */
+  if(ok){
+    const at=quiz.i;
+    setTimeout(()=>{
+      if(!quiz.on || quiz.i!==at) return;
+      goNext();
+    },950);
+  }
+}
+
+function goPrev(){
+  if(quiz.i<=0) return;
+  stopAudio();
+  quiz.i--;
+  renderQ();
+  saveUISoon();
+}
+function goNext(){
+  if(quiz.i>=quiz.qs.length-1){ endQuiz(); return; }
+  stopAudio();
+  quiz.i++;
+  renderQ();
+  saveUISoon();
+}
+
+function endQuiz(){
+  quiz.on=false;
+  quiz.locked=true;
+  document.getElementById("quiz").style.display="none";
+  const total=quiz.qs.length, right=quiz.right, pct= total? right/total : 0;
+  const empty=quiz.qs.filter(q=>!q.done).length;
+  document.getElementById("qEnd").classList.add("show");
+  document.getElementById("qFace").textContent = pct>=0.9?"🏆":pct>=0.7?"🌟":pct>=0.5?"💪":"🌱";
+  document.getElementById("qTitle").textContent = pct>=0.9?"太棒了！":pct>=0.7?"很不错":pct>=0.5?"继续加油":"再练一轮";
+  let stat="这一轮答对 "+right+" / "+total+" 题";
+  if(quiz.missed) stat += "，答错 "+quiz.missed+" 题";
+  if(empty) stat += "，未作答 "+empty+" 题";
+  if(quiz.src==="wrong"){
+    const left=wbN();
+    stat += left ? "，错题库还剩 "+left+" 个词" : "，错题库已经清空，全部掌握！";
+  }else{
+    const n=wbN();
+    if(n) stat += "，错题库 "+n+" 个词";
+  }
+  document.getElementById("qStat").textContent = stat;
+  try{ window.scrollTo({top:0,behavior:"smooth"}); }catch(e){ window.scrollTo(0,0); }
+}
+
+/* 把上次的答题进度还原成当前这一轮 */
+function adoptQuiz(snap){
+  if(!snap || !snap.qs || !snap.qs.length) return false;
+  const qs=[];
+  snap.qs.forEach(row=>{
+    const t=byId[row.t]; if(!t) return;
+    const opts=(row.o||[]).map(id=>byId[id]).filter(Boolean);
+    if(opts.length<2) return;
+    qs.push({ t:t, opts:opts, done:!!row.d, picked:row.p||null });
+  });
+  if(qs.length!==snap.qs.length) return false;   /* 词表变了就重新开始 */
+  stopAll();
+  quiz.on=true;
+  quiz.src=(snap.src==="wrong")?"wrong":"quiz";
+  quiz.qs=qs;
+  quiz.i=Math.max(0, Math.min(Number(snap.i)||0, qs.length-1));
+  quiz.right=Math.max(0, Number(snap.right)||0);
+  quiz.missed=Math.max(0, Number(snap.missed)||0);
+  quiz.locked=false; quiz.suppress=false; quiz.silent=true;
+  document.getElementById("quiz").style.display="";
+  document.getElementById("qEnd").classList.remove("show");
+  document.body.classList.toggle("practice", quiz.src==="wrong");
+  renderQ();
+  return true;
+}
+
+function switchMode(m, snap){
+  document.querySelectorAll(".mode").forEach(x=>x.classList.toggle("on", x.dataset.mode===m));
+  const isQuiz=(m==="quiz"), isWB=(m==="wrong");
+  document.body.classList.toggle("quiz-mode", isQuiz);
+  document.body.classList.toggle("wb-mode", isWB);
+  document.body.classList.remove("practice");
+  document.getElementById("qEnd").classList.remove("show");
+  if(isQuiz){
+    quiz.on=false;
+    if(!(snap && adoptQuiz(snap))) startQuiz("quiz");
+    if(!quiz.on) try{ window.scrollTo({top:0}); }catch(e){}
+  }else if(isWB){
+    quiz.on=false; stopAll();
+    document.getElementById("quiz").style.display="";
+    paintWB();
+    if(snap && adoptQuiz(snap)){ /* 继续上次错题练习 */ }
+    else try{ window.scrollTo({top:0}); }catch(e){}
+  }else{
+    quiz.on=false; stopAll();
+    document.getElementById("quiz").style.display="";
+    renderAll();
+  }
+  saveUI();
+}
+
+document.getElementById("qPlay").onclick=()=>{
+  const q=quiz.qs[quiz.i];
+  if(q){ state.seq++; stopAudio(); playWord(q.t); }
+};
+document.getElementById("qPrev").onclick=()=>{ goPrev(); };
+document.getElementById("qNext").onclick=()=>{ goNext(); };
+
+/* 左右滑动切题：左滑下一题，右滑上一题 */
+(function(){
+  const el=document.getElementById("quiz");
+  if(!el) return;
+  let sx=0, sy=0, st=0;
+  el.addEventListener("touchstart",e=>{
+    const t=e.changedTouches[0]; sx=t.clientX; sy=t.clientY; st=Date.now();
+  },{passive:true});
+  el.addEventListener("touchend",e=>{
+    if(!quiz.on) return;
+    const t=e.changedTouches[0];
+    const dx=t.clientX-sx, dy=t.clientY-sy;
+    if(Date.now()-st>900) return;
+    if(Math.abs(dx)<55 || Math.abs(dy)>60) return;
+    quiz.suppress=true; setTimeout(()=>{ quiz.suppress=false; },120);
+    if(dx<0) goNext(); else goPrev();
+  },{passive:true});
+})();
+
+document.getElementById("qAgain").onclick=()=>{ startQuiz(quiz.src==="wrong"?"wrong":"quiz"); };
+document.getElementById("qBack").onclick=()=>{ switchMode("study"); };
+document.getElementById("qToWrong").onclick=()=>{ switchMode("wrong"); };
+document.querySelectorAll(".mode").forEach(b=>{ b.onclick=()=>switchMode(b.dataset.mode); });
+
+/* 测试设置：范围下拉（全部随机 / 各阶段各类型） */
+const STAGE_NAMES={1:"第一阶段",2:"第二阶段",3:"第三阶段"};
+(function buildRange(){
+  const sel=document.getElementById("qsRange");
+  if(!sel) return;
+  let html='<option value="all">全部随机（'+items.length+' 词）</option>';
+  [1,2,3].forEach(s=>{
+    const arr=items.filter(i=>i.st===s);
+    html+='<optgroup label="'+STAGE_NAMES[s]+'">';
+    html+='<option value="'+s+'|全部">全部类别（'+arr.length+' 词）</option>';
+    CATS.forEach(c=>{
+      const n=arr.filter(i=>i.cat===c.name).length;
+      if(n) html+='<option value="'+s+'|'+c.name+'">'+c.name+'（'+n+' 词）</option>';
+    });
+    html+='</optgroup>';
+  });
+  sel.innerHTML=html;
+  sel.onchange=()=>{
+    const v=sel.value;
+    if(v==="all"){ qset.scope="all"; }
+    else{
+      const p=v.split("|");
+      qset.scope="cur";
+      state.st=Number(p[0])||1;
+      state.cat=p[1]||"全部";
+      state.limit=PAGE;
+      lsSet(LS_ST,String(state.st));
+      renderAll();
+    }
+    qsSave(); paintQset(); restartQuizIfNeeded();
+    try{ window.scrollTo({top:0}); }catch(e){}
+  };
+})();
+document.getElementById("qsOrder").onclick=()=>{
+  qset.order = (qset.order==="seq") ? "rand" : "seq";
+  qsSave(); paintQset(); restartQuizIfNeeded();
+};
+document.querySelectorAll("[data-n]").forEach(b=>{
+  b.onclick=()=>{
+    qset.n=(b.dataset.n==="all")?("all"):Number(b.dataset.n);
+    qsSave(); paintQset(); restartQuizIfNeeded();
+  };
+});
+(function(){
+  const input=document.getElementById("qNum");
+  if(!input) return;
+  input.addEventListener("change",()=>{
+    const v=Math.floor(Number(input.value));
+    const pool=qsPool();
+    if(!v || v<1){ qset.n="all"; }
+    else qset.n=Math.min(v, pool.length);
+    qsSave(); paintQset(); restartQuizIfNeeded();
+  });
+  input.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); input.blur(); } });
+})();
+
+document.getElementById("wbStart").onclick=()=>{
+  if(!wbN()){ toast("错题库是空的，先去测试里答题吧"); return; }
+  startQuiz("wrong");
+  try{ window.scrollTo({top:0}); }catch(e){}
+};
+document.getElementById("wbReset").onclick=()=>{
+  const n=wbN();
+  if(!n){ toast("错题库已经是空的"); return; }
+  if(!window.confirm("确定清空全部 "+n+" 个错词吗？")) return;
+  wrongBank={}; wbSave(); paintWB(); toast("错题库已清空");
+};
+
+/* ---------- 启动：恢复上次的界面 ---------- */
+(function init(){
+  if(!synth){ toast("当前浏览器不支持语音朗读，请用 Chrome 或手机浏览器打开"); }
+  let ui=null;
+  try{ ui=JSON.parse(lsGet(LS_UI,"null")); }catch(e){ ui=null; }
+  if(ui && typeof ui==="object"){
+    if([1,2,3].indexOf(Number(ui.st))>=0) state.st=Number(ui.st);
+    if(typeof ui.cat==="string" && ui.cat) state.cat=ui.cat;
+    if(typeof ui.q==="string" && ui.q){
+      state.q=ui.q;
+      const inp=document.getElementById("q");
+      if(inp){ inp.value=ui.q; }
+      document.getElementById("searchWrap").classList.add("has");
+    }
+    if(Number(ui.limit)>0) state.limit=Number(ui.limit);
+  }
+  renderAll(); setReadAll(); paintWB();
+
+  if(ui){
+    if(ui.mode==="quiz"){ switchMode("quiz", ui.quiz); }
+    else if(ui.mode==="wrong"){ switchMode("wrong", ui.quiz); }
+    if(ui.sy>0) setTimeout(()=>{ try{ window.scrollTo(0, ui.sy); }catch(e){} }, 90);
+  }
+
+  window.addEventListener("pagehide", saveUI);
+  document.addEventListener("visibilitychange", ()=>{ if(document.hidden) saveUI(); });
+  window.addEventListener("scroll", ()=>{ if(!quiz.on) saveUISoon(); }, {passive:true});
+})();
+</script>
+</body>
+</html>

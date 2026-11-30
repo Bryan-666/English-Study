@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#FFF9F0">
 <title>看图学英语 · 点读</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="看图学英语">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="application-name" content="看图学英语">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png">
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Nunito:wght@400;600;800;900&display=swap">
 <style>
 :root{
@@ -47,6 +56,11 @@ h1{margin:0;font-family:var(--en-font);font-size:22px;letter-spacing:.4px;line-h
   color:#fff;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;
   box-shadow:0 7px 16px rgba(255,140,86,.3);display:inline-flex;align-items:center;gap:5px}
 .btn-main.stop{background:linear-gradient(135deg,#9AA5B1,#7B8794);box-shadow:0 7px 16px rgba(123,135,148,.26)}
+.btn-ghost{border:1px solid var(--line);border-radius:13px;padding:9px 14px;background:#fff;color:#B85E1B;
+  font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;box-shadow:var(--shadow);display:inline-flex;align-items:center;gap:5px}
+.btn-ghost:active{transform:translateY(1px)}
+.btn-ghost[hidden]{display:none!important}
+body.quiz-mode .btn-ghost,body.practice .btn-ghost{display:none!important}
 .btn-main:active{transform:translateY(1px)}
 
 /* 搜索 */
@@ -317,6 +331,7 @@ body.practice .wb{display:none}
         <button data-rate="1.15">快</button>
       </div>
       <button class="btn-main" id="readAll">▶ 连读</button>
+      <button class="btn-ghost" id="installBtn" hidden>📲 安装到桌面</button>
     </div>
   </div>
 </div>
@@ -1299,6 +1314,36 @@ document.getElementById("wbReset").onclick=()=>{
   window.addEventListener("pagehide", saveUI);
   document.addEventListener("visibilitychange", ()=>{ if(document.hidden) saveUI(); });
   window.addEventListener("scroll", ()=>{ if(!quiz.on) saveUISoon(); }, {passive:true});
+})();
+
+/* ---------- PWA：安装到桌面 + 离线缓存 ---------- */
+(function(){
+  var btn=document.getElementById("installBtn");
+  var deferred=null, standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+  function hide(){ if(btn) btn.hidden=true; }
+  function show(){ if(btn && !standalone) btn.hidden=false; }
+
+  window.addEventListener("beforeinstallprompt",function(e){
+    e.preventDefault(); deferred=e; show();
+  });
+  window.addEventListener("appinstalled",function(){ hide(); });
+
+  if(btn){
+    btn.addEventListener("click",function(){
+      if(deferred){
+        deferred.prompt();
+        deferred.userChoice.then(function(){ deferred=null; hide(); });
+      }else{
+        alert("安装方法：\n• iPhone / iPad：Safari 底部分享按钮 →「添加到主屏幕」\n• 安卓：浏览器右上角菜单 →「安装应用 / 添加到主屏幕」\n• 电脑 Chrome / Edge：地址栏右侧的安装图标");
+      }
+    });
+  }
+  var ios=/iPad|iPhone|iPod/.test(navigator.userAgent);
+  if(ios && !standalone) setTimeout(show,1200);
+
+  if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")){
+    navigator.serviceWorker.register("./sw.js").catch(function(){});
+  }
 })();
 </script>
 </body>

@@ -9,16 +9,20 @@ const CORE = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png",
-  "./icons/icon-maskable-512.png",
-  "./icons/apple-touch-icon.png",
-  "./icons/favicon-32.png"
+  "./icon-192.png",
+  "./icon-512.png",
+  "./icon-maskable-512.png",
+  "./apple-touch-icon.png",
+  "./favicon-32.png"
 ];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(
-    caches.open(CORE_CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting())
+    caches.open(CORE_CACHE).then((c) =>
+      Promise.all(CORE.map((u) => fetch(u, { cache: "reload" })
+        .then((r) => (r.ok ? c.put(u, r) : null))
+        .catch(() => null)))
+    ).then(() => self.skipWaiting())
   );
 });
 
